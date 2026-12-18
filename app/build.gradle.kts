@@ -29,7 +29,7 @@ val releaseKey: Map<String, String>? = run {
 }
 
 android {
-    namespace = "com.daryan.tessera"
+    namespace = "com.daryan.tessera.buddy"
     compileSdk = 37
     ndkVersion = "29.0.14206865"
 

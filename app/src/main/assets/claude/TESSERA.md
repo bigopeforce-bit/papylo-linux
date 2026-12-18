@@ -18,7 +18,7 @@ Source, and where to report bugs: <https://github.com/daryan044/tessera-linux>
 This matters, because it is unusual:
 
 - You are **inside the container**. `/system` is not mounted, `logcat` does not exist, and
-  Tessera's own data directory (`/data/data/com.daryan.tessera`) is not reachable. You cannot read
+  Tessera's own data directory (`/data/data/com.daryan.tessera.buddy`) is not reachable. You cannot read
   Android's log, which is where some failures appear **only**.
 - `~/.tessera/` is Tessera reaching in to show you what it knows. It is read-only.
 - So: never claim you checked something you cannot check. If the evidence you need is in Android's

@@ -564,8 +564,8 @@ after downloading.** Both were bugs in 0.5.4 and older; update to 0.5.5. The fai
 the system with no DNS servers, which 0.5.5 also repairs on its own the next time anything starts.
 
 **Can a key start an app (Key Mapper and the like)?** Yes. Add an action that sends an intent to
-an **activity**: action `com.daryan.tessera.LAUNCH_APP`, package `com.daryan.tessera`, class
-`com.daryan.tessera.MainActivity`, and a string extra `app_id` with the app's id. Ids are in
+an **activity**: action `com.daryan.tessera.buddy.LAUNCH_APP`, package `com.daryan.tessera.buddy`, class
+`com.daryan.tessera.buddy.MainActivity`, and a string extra `app_id` with the app's id. Ids are in
 Setup → Copy diagnostics, next to each app's name; Flathub apps are `flathub-` and the Flathub id
 in lowercase (`flathub-org.kde.konsole`), AppImages `appimage-` and their name.
 
