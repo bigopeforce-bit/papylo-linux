@@ -42,7 +42,14 @@ android {
         versionCode = 20
         versionName = "0.9.0"
 
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
+        // Override with -Ptessera.abis=arm64-v8a for a faster single-ABI build (e.g. on device).
+        ndk {
+            abiFilters += (project.findProperty("tessera.abis") as String?)
+                ?.split(",")
+                ?.map { it.trim() }
+                ?.filter { it.isNotEmpty() }
+                ?: listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+        }
         externalNativeBuild { cmake { arguments += "-DANDROID_STL=none" } }
     }
 

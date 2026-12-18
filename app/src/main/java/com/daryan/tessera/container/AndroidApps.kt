@@ -86,7 +86,7 @@ object AndroidApps {
         }
         return apps
             .distinctBy { it.id }
-            .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.label }.thenBy { it.packageName }.thenBy { it.userSerial })
+            .sortedWith(compareBy<AndroidApp, String>(String.CASE_INSENSITIVE_ORDER) { it.label }.thenBy { it.packageName }.thenBy { it.userSerial })
     }
 
     private fun query(pm: PackageManager, intent: Intent): List<android.content.pm.ResolveInfo> {

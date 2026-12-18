@@ -1052,7 +1052,8 @@ private fun coilComposeAsync(path: String): androidx.compose.ui.graphics.painter
         }
     }
     return remember(bmp) {
-        if (bmp != null) androidx.compose.ui.graphics.painter.BitmapPainter(bmp.asImageBitmap())
+        val bitmap = bmp
+        if (bitmap != null) androidx.compose.ui.graphics.painter.BitmapPainter(bitmap.asImageBitmap())
         else androidx.compose.ui.graphics.painter.ColorPainter(Color.Transparent)
     }
 }

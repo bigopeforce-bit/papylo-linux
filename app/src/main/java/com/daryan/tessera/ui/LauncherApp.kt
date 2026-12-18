@@ -643,7 +643,6 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
                         vm.homeLayout.setHidden(a.id, false)
                         scope.launch { snackbar.showSnackbar("${a.label} is visible again") }
                     },
-                    hiddenAndroidIds = homeLayout.hidden,
                 )
                 Destination.Files -> FilesScreen(vm.files, filesUi, padding, onMessage = filesMessage)
                 Destination.Store -> StoreScreen(
