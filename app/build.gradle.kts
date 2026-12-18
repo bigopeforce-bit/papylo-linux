@@ -34,7 +34,8 @@ android {
     ndkVersion = "29.0.14206865"
 
     defaultConfig {
-        applicationId = "com.daryan.tessera"
+        // Distinct package so it can install alongside an existing Tessera build.
+        applicationId = "com.daryan.tessera.buddy"
         minSdk = 24
         // Deliberately 28: from 29 on, SELinux forbids exec() of files in the app's data dir,
         // which is where the rootfs lives. Same trade-off as Termux; blocks Play Store, not F-Droid.

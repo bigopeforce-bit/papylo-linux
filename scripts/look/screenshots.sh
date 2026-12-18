@@ -30,7 +30,7 @@ apps=("$@")
   system-com.microsoft.vscode # Electron
 )
 wait_s=${WAIT:-15}
-pkg=com.daryan.tessera
+pkg=com.daryan.tessera.buddy
 out="$(cd "$(dirname "$0")/../.." && pwd)/docs/look/$label"
 mkdir -p "$out"
 adb() { command adb ${ADB_SERIAL:+-s "$ADB_SERIAL"} "$@"; }
