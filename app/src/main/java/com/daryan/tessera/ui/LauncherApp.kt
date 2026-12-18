@@ -119,11 +119,14 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
     val removingLinux by vm.removingLinux.collectAsStateWithLifecycle()
     val containerBusy by vm.containerBusy.collectAsStateWithLifecycle()
     val apps by vm.apps.collectAsStateWithLifecycle()
+    val androidApps by vm.androidApps.collectAsStateWithLifecycle()
+    var defaultHome by remember { mutableStateOf(vm.isDefaultHome()) }
     // Apps installed from a terminal while the launcher was away show up when it's back.
     androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
         vm.scanSystemApps()
         // At most once a day, however often the launcher comes back.
         vm.updates.check()
+        defaultHome = vm.isDefaultHome()
     }
     val context = LocalContext.current
     val updates by vm.updates.state.collectAsStateWithLifecycle()
@@ -142,7 +145,7 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
     val gpuGraphics = remember { vm.gpuAvailable() }
     val favorites by vm.tabStore.favorites.collectAsStateWithLifecycle()
     val homeLayout by vm.homeLayout.layout.collectAsStateWithLifecycle()
-    val tabs = remember(apps, customTabs, pinned, favorites, homeLayout) { vm.tabs(apps, customTabs, pinned, favorites, homeLayout) }
+    val tabs = remember(apps, customTabs, pinned, favorites, homeLayout, androidApps) { vm.tabs(apps, customTabs, pinned, favorites, homeLayout, androidApps) }
     // Customizing the home screen: dragging icons, its settings, and one app's icon color.
     var editingHome by remember { mutableStateOf(false) }
     var homeSettings by remember { mutableStateOf(false) }
@@ -171,6 +174,14 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
     /** The Apps tab's search: a pill in its bar, opening to full-screen results. */
     val appSearch = rememberSearchBarState()
     val appQuery = rememberTextFieldState()
+    // Home button / launcher re-open: go back to the Apps home page.
+    LaunchedEffect(Unit) {
+        vm.homeReselect.collect {
+            destination = Destination.Apps
+            appSearch.snapTo(0f)
+            editingHome = false
+        }
+    }
     val queue by vm.queue.collectAsStateWithLifecycle()
     val appUpdates by vm.appUpdates.collectAsStateWithLifecycle()
     val catalog by vm.catalog.collectAsStateWithLifecycle()
@@ -264,6 +275,7 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
     // Search belongs to the Apps tab; leaving it closes the search.
     LaunchedEffect(destination) { if (destination != Destination.Apps) appSearch.snapTo(0f) }
     val appResults = remember(apps, appQuery.text) { searchApps(apps, appQuery.text.toString()) }
+    val androidResults = remember(androidApps, appQuery.text) { searchAndroidApps(androidApps, appQuery.text.toString()) }
     // The task manager samples only while Sessions is on screen. It reads as root wherever root
     // has been granted, to see what runs as root (chroot apps, and Tessera's own root helpers,
     // which outlive a switch to PRoot mode).
@@ -384,6 +396,17 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
                             }
                         },
                         settings = closing { showSettings = true },
+                        setHome = closing {
+                            if (!vm.isDefaultHome()) vm.requestDefaultHome(context)
+                            else scope.launch { snackbar.showSnackbar("Tessera is already the default launcher") }
+                            defaultHome = vm.isDefaultHome()
+                        },
+                        defaultHome = defaultHome,
+                        wallpaper = closing {
+                            runCatching {
+                                context.startActivity(Intent(Intent.ACTION_SET_WALLPAPER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                            }
+                        },
                         about = closing { showAbout = true },
                     ),
                 )
@@ -395,7 +418,8 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
     val collapsingBar = destination != Destination.Apps && destination != Destination.Files && !shortScreen
     Scaffold(
         modifier = if (collapsingBar) Modifier.nestedScroll(scrollBehavior.nestedScrollConnection) else Modifier,
-        containerColor = MaterialTheme.colorScheme.surface,
+        // As a home launcher the wallpaper is the desktop; other tabs keep their solid ground.
+        containerColor = if (destination == Destination.Apps) Color.Transparent else MaterialTheme.colorScheme.surface,
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = topBar@{
             if (destination == Destination.Files) {
@@ -423,7 +447,7 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
                 val subtitle = @Composable {
                     Text(
                         when (destination) {
-                            Destination.Apps -> "${mode.label} · ${apps.size} apps"
+                            Destination.Apps -> "${mode.label} · ${apps.size + androidApps.size} apps"
                             Destination.Files -> ""
                             Destination.Store -> ((if (storeSource == StoreSource.FLATHUB) flathubCatalog else catalog) as? CatalogState.Ready)
                                 ?.let { "${it.apps.size} apps from ${storeSource.label}" } ?: "Apps from ${storeSource.label}"
@@ -468,9 +492,20 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
                         query = appQuery,
                         count = apps.size,
                         results = appResults,
-                        onOpen = { openApp = it },
+                        onOpen = { app ->
+                            if (app.id in homeLayout.hidden) vm.homeLayout.setHidden(app.id, false)
+                            openApp = app
+                        },
                         navigationIcon = menuButton,
                         actions = actions,
+                        androidResults = androidResults,
+                        onOpenAndroid = { a -> if (!vm.launchAndroid(a)) scope.launch { snackbar.showSnackbar("Couldn't open ${a.label}") } },
+                        hiddenIds = homeLayout.hidden,
+                        hiddenAndroidIds = homeLayout.hidden,
+                        onUnhideAndroid = { a ->
+                            vm.homeLayout.setHidden(a.id, false)
+                            scope.launch { snackbar.showSnackbar("${a.label} is visible again") }
+                        },
                     )
                 } else if (shortScreen) {
                     // The large flexible bar would eat half a landscape screen; go compact there.
@@ -594,6 +629,21 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
                             modifier = modifier,
                         )
                     },
+                    onOpenAndroid = { a -> if (!vm.launchAndroid(a)) scope.launch { snackbar.showSnackbar("Couldn't open ${a.label}") } },
+                    onAndroidInfo = { vm.androidAppInfo(it) },
+                    onUninstallAndroid = { vm.uninstallAndroid(it) },
+                    onHideAndroid = { a ->
+                        vm.homeLayout.setHidden(a.id, true)
+                        scope.launch {
+                            val undo = snackbar.showSnackbar("${a.label} is hidden", actionLabel = "Undo", duration = SnackbarDuration.Short)
+                            if (undo == SnackbarResult.ActionPerformed) vm.homeLayout.setHidden(a.id, false)
+                        }
+                    },
+                    onUnhideAndroid = { a ->
+                        vm.homeLayout.setHidden(a.id, false)
+                        scope.launch { snackbar.showSnackbar("${a.label} is visible again") }
+                    },
+                    hiddenAndroidIds = homeLayout.hidden,
                 )
                 Destination.Files -> FilesScreen(vm.files, filesUi, padding, onMessage = filesMessage)
                 Destination.Store -> StoreScreen(

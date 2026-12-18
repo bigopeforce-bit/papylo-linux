@@ -63,6 +63,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -105,12 +106,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.daryan.tessera.LauncherTab
 import com.daryan.tessera.SHORTCUTS_TAB
 import com.daryan.tessera.Shortcut
+import com.daryan.tessera.container.AndroidApp
+import com.daryan.tessera.container.AndroidApps
 import com.daryan.tessera.container.PermissionManifest
 import kotlinx.coroutines.delay
 
@@ -206,6 +212,11 @@ fun AppsPager(
     onWidgets: () -> Unit,
     /** Draws a widget on a tab. */
     widget: @Composable (HomeWidget, Modifier) -> Unit,
+    onOpenAndroid: (AndroidApp) -> Unit = {},
+    onAndroidInfo: (AndroidApp) -> Unit = {},
+    onUninstallAndroid: (AndroidApp) -> Unit = {},
+    onHideAndroid: (AndroidApp) -> Unit = {},
+    onUnhideAndroid: (AndroidApp) -> Unit = {},
 ) {
     val context = LocalContext.current
     val homeScreen = remember { HomeShortcuts.supported(context) }
@@ -233,8 +244,25 @@ fun AppsPager(
             modifier = modifier,
         )
     }
+    val androidTile: @Composable (AndroidApp, Int?, Modifier) -> Unit = { app, rise, modifier ->
+        val hidden = app.id in layout.hidden
+        AndroidAppTile(
+            app = app,
+            index = rise,
+            size = layout.iconSize,
+            showLabels = layout.showLabels,
+            editing = editing,
+            onClick = { if (hidden) onUnhideAndroid(app) else onOpenAndroid(app) },
+            onAppInfo = { onAndroidInfo(app) },
+            onUninstall = { onUninstallAndroid(app) },
+            onHide = { if (hidden) onUnhideAndroid(app) else onHideAndroid(app) },
+            hideLabel = if (hidden) "Unhide" else "Hide from home",
+            hidden = hidden,
+            modifier = modifier,
+        )
+    }
     Box(Modifier.fillMaxSize()) {
-        TabsPager(tabs, pagerState, padding, tile, onTrackpad, onNewShortcut, layout, editing, onEditing, onReorder, onHomeSettings, onWidgets, widget)
+        TabsPager(tabs, pagerState, padding, tile, androidTile, onTrackpad, onNewShortcut, layout, editing, onEditing, onReorder, onHomeSettings, onWidgets, widget)
         if (editing) {
             Surface(
                 shape = MaterialTheme.shapes.large,
@@ -281,6 +309,22 @@ fun searchApps(apps: List<PermissionManifest>, query: String): List<PermissionMa
         .map { it.second }
 }
 
+/** Android apps matching [query], best first. */
+fun searchAndroidApps(apps: List<AndroidApp>, query: String): List<AndroidApp> {
+    val q = query.trim()
+    if (q.isEmpty()) return apps.sortedBy { it.label.lowercase() }
+    return apps.mapNotNull { a ->
+        val label = a.label.lowercase()
+        when {
+            label.startsWith(q.lowercase()) -> 0
+            label.split(' ', '-', '_', '.').any { it.startsWith(q.lowercase()) } -> 1
+            q.lowercase() in label -> 2
+            a.packageName.contains(q, ignoreCase = true) -> 3
+            else -> null
+        }?.let { it to a }
+    }.sortedWith(compareBy<Pair<Int, AndroidApp>> { it.first }.thenBy { it.second.label.lowercase() }).map { it.second }
+}
+
 /**
  * The Apps tab's bar: a search pill between the menu and the tab's actions, as Android's own
  * apps have it, opening to full-screen results where the tiles slide into place as the query
@@ -295,6 +339,11 @@ fun AppsSearchBar(
     onOpen: (PermissionManifest) -> Unit,
     navigationIcon: @Composable () -> Unit,
     actions: @Composable RowScope.() -> Unit,
+    androidResults: List<AndroidApp> = emptyList(),
+    onOpenAndroid: (AndroidApp) -> Unit = {},
+    hiddenIds: Set<String> = emptySet(),
+    hiddenAndroidIds: Set<String> = emptySet(),
+    onUnhideAndroid: (AndroidApp) -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     val expanded = state.targetValue == SearchBarValue.Expanded
@@ -304,12 +353,18 @@ fun AppsSearchBar(
         scope.launch { state.animateToCollapsed() }
         onOpen(app)
     }
+    val openDroid: (AndroidApp) -> Unit = { app ->
+        scope.launch { state.animateToCollapsed() }
+        onOpenAndroid(app)
+    }
     val input = @Composable {
         SearchBarDefaults.InputField(
             textFieldState = query,
             searchBarState = state,
-            onSearch = { results.firstOrNull()?.let(open) },
-            placeholder = { Text(if (count == 1) "Search 1 app" else "Search $count apps") },
+            onSearch = {
+                results.firstOrNull()?.let(open) ?: androidResults.firstOrNull()?.let(openDroid)
+            },
+            placeholder = { Text(if (count + androidResults.size == 1) "Search 1 app" else "Search ${count + androidResults.size} apps") },
             leadingIcon = {
                 if (expanded) {
                     IconButton(onClick = { scope.launch { state.animateToCollapsed() } }) {
@@ -334,7 +389,7 @@ fun AppsSearchBar(
         colors = SearchBarDefaults.appBarWithSearchColors(appBarContainerColor = Color.Transparent),
     )
     ExpandedFullScreenContainedSearchBar(state = state, inputField = input) {
-        if (results.isEmpty()) {
+        if (results.isEmpty() && androidResults.isEmpty()) {
             EmptyState(title = "No apps match", body = "Apps not installed yet are in the Store.", padding = PaddingValues(0.dp))
         } else {
             LazyVerticalGrid(
@@ -343,7 +398,23 @@ fun AppsSearchBar(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
                 modifier = Modifier.fillMaxSize(),
             ) {
-                items(results, key = { it.id }) { app -> CompactAppTile(app, Modifier.animateItem()) { open(app) } }
+                items(results, key = { "linux:" + it.id }) { app ->
+                    CompactAppTile(app, Modifier.animateItem(), badge = if (app.id in hiddenIds) "Hidden" else null) { open(app) }
+                }
+                items(androidResults, key = { "android:" + it.id }) { app ->
+                    val hidden = app.id in hiddenAndroidIds
+                    CompactAndroidAppTile(
+                        app = app,
+                        modifier = Modifier.animateItem(),
+                        badge = if (hidden) "Hidden" else null,
+                        onClick = {
+                            if (hidden) {
+                                onUnhideAndroid(app)
+                                scope.launch { state.animateToCollapsed() }
+                            } else openDroid(app)
+                        },
+                    )
+                }
             }
         }
     }
@@ -355,6 +426,7 @@ private fun TabsPager(
     pagerState: PagerState,
     padding: PaddingValues,
     tile: @Composable (PermissionManifest, Int?, Modifier) -> Unit,
+    androidTile: @Composable (AndroidApp, Int?, Modifier) -> Unit,
     onTrackpad: () -> Unit,
     onNewShortcut: () -> Unit,
     layout: HomeLayout,
@@ -391,7 +463,7 @@ private fun TabsPager(
         // Only the first screenful rises in; tiles scrolled to later just appear.
         val enteredAt = remember(tab.title) { SystemClock.uptimeMillis() }
         val shortcuts = tab.title == SHORTCUTS_TAB && !tab.custom
-        if (tab.apps.isEmpty() && !shortcuts && layout.widgets.none { it.tab == tab.title }) {
+        if (tab.apps.isEmpty() && tab.androidApps.isEmpty() && !shortcuts && layout.widgets.none { it.tab == tab.title }) {
             Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures(onLongPress = onHeld) }) {
                 EmptyState(
                     title = "Nothing here yet",
@@ -409,6 +481,9 @@ private fun TabsPager(
                 onReorder = { onReorder(tab.title, it) },
                 tile = { app, index, modifier ->
                     tile(app, index.takeIf { animate && SystemClock.uptimeMillis() - enteredAt < 1000 }, modifier)
+                },
+                androidTile = { app, index, modifier ->
+                    androidTile(app, index.takeIf { animate && SystemClock.uptimeMillis() - enteredAt < 1000 }, modifier)
                 },
                 widget = widget,
                 extras = {
@@ -465,13 +540,14 @@ private fun AppGrid(
     onHeld: (Offset) -> Unit,
     onReorder: (List<String>) -> Unit,
     tile: @Composable (PermissionManifest, Int, Modifier) -> Unit,
+    androidTile: @Composable (com.daryan.tessera.container.AndroidApp, Int?, Modifier) -> Unit,
     widget: @Composable (HomeWidget, Modifier) -> Unit,
     extras: androidx.compose.foundation.lazy.grid.LazyGridScope.() -> Unit,
 ) {
     val grid = rememberLazyGridState()
     val density = androidx.compose.ui.platform.LocalDensity.current
     // A copy to move things around in while dragging, until the saved order catches up.
-    val arranged = remember(tab.apps, layout.widgets, layout.order, layout.sort) { homeItems(tab.title, tab.apps, layout) }
+    val arranged = remember(tab.apps, tab.androidApps, layout.widgets, layout.order, layout.sort) { homeItems(tab.title, tab.apps, tab.androidApps, layout) }
     val items = remember(arranged) { arranged.toMutableStateList() }
     var dragged by remember { mutableStateOf<String?>(null) }
     // The finger, and where on the icon it took hold, in the grid's own coordinates.
@@ -587,6 +663,7 @@ private fun AppGrid(
             } else Modifier.animateItem()
             when (item) {
                 is HomeItem.App -> tile(item.app, index, modifier)
+                is HomeItem.Android -> androidTile(item.app, index, modifier)
                 is HomeItem.Widget -> widget(item.widget, modifier)
             }
         }
@@ -812,6 +889,171 @@ private fun TrackpadTile(onClick: () -> Unit, modifier: Modifier = Modifier) {
         Spacer(Modifier.height(10.dp))
         Text("Trackpad", style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
         Text("For a PC", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Android app as a small search-result tile. */
+@Composable
+private fun CompactAndroidAppTile(app: AndroidApp, modifier: Modifier = Modifier, badge: String? = null, onClick: () -> Unit) {
+    val context = LocalContext.current
+    val iconFile by androidx.compose.runtime.produceState<java.io.File?>(null, app.id) {
+        value = AndroidApps.icon(context, app, java.io.File(context.cacheDir, "android-icons"))
+    }
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier.clip(MaterialTheme.shapes.large).clickable(onClick = onClick).padding(vertical = 10.dp, horizontal = 4.dp),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(52.dp).clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceContainerHigh),
+        ) {
+            val path = iconFile?.path
+            if (path != null) {
+                Image(coilComposeAsync(path), contentDescription = null, modifier = Modifier.fillMaxSize())
+            } else {
+                Text(app.label.firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "?", style = MaterialTheme.typography.titleMedium)
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(app.label, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        if (badge != null) {
+            Text(badge, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+        }
+    }
+}
+
+/** An Android device app in the grid. */
+@Composable
+private fun AndroidAppTile(
+    app: AndroidApp,
+    index: Int?,
+    size: HomeIconSize,
+    showLabels: Boolean,
+    editing: Boolean,
+    onClick: () -> Unit,
+    onAppInfo: () -> Unit,
+    onUninstall: () -> Unit,
+    onHide: () -> Unit,
+    hideLabel: String = "Hide from home",
+    hidden: Boolean = false,
+    modifier: Modifier = Modifier,
+) {
+    var menu by remember { mutableStateOf(false) }
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val motion = MaterialTheme.motionScheme
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) 0.88f else 1f, motion.fastSpatialSpec(), label = "press")
+    val appear = remember { Animatable(if (index == null) 1f else 0f) }
+    val stagger = remember { index }
+    LaunchedEffect(Unit) {
+        if (stagger != null) {
+            delay(stagger * 40L)
+            appear.animateTo(1f, motion.slowSpatialSpec())
+        }
+    }
+    val context = LocalContext.current
+    val iconFile by androidx.compose.runtime.produceState<java.io.File?>(null, app.id) {
+        value = AndroidApps.icon(context, app, java.io.File(context.cacheDir, "android-icons"))
+    }
+    Box(modifier) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .fillMaxWidth()
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                    alpha = appear.value.coerceIn(0f, 1f)
+                    translationY = (1f - appear.value) * 48.dp.toPx()
+                }
+                .clip(MaterialTheme.shapes.large)
+                .combinedClickable(
+                    enabled = !editing,
+                    interactionSource = interaction,
+                    indication = ripple(),
+                    onClick = onClick,
+                    onLongClick = {
+                        haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                        menu = true
+                    },
+                )
+                .padding(vertical = 14.dp, horizontal = 4.dp),
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(size.iconDp.dp)
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape((size.iconDp * 0.28f).dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            ) {
+                val bmp = iconFile?.path
+                if (bmp != null) {
+                    androidx.compose.foundation.Image(
+                        painter = coilComposeAsync(bmp),
+                        contentDescription = app.label,
+                        modifier = Modifier.size(size.iconDp.dp),
+                    )
+                } else {
+                    Text(
+                        app.label.firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "?",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            if (showLabels) {
+                Text(
+                    app.label,
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    if (hidden) "Hidden phone app" else "Phone app",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        DropdownMenu(
+            expanded = menu,
+            onDismissRequest = { menu = false },
+            shape = MaterialTheme.shapes.large,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ) {
+            DropdownMenuItem(
+                text = { Text("App info") },
+                leadingIcon = { Icon(Icons.Rounded.Settings, null) },
+                onClick = { menu = false; onAppInfo() },
+            )
+            DropdownMenuItem(
+                text = { Text("Uninstall") },
+                leadingIcon = { Icon(Icons.Rounded.Delete, null) },
+                onClick = { menu = false; onUninstall() },
+            )
+            DropdownMenuItem(
+                text = { Text("Hide from home") },
+                leadingIcon = { Icon(Icons.Rounded.Close, null) },
+                onClick = { menu = false; onHide() },
+            )
+        }
+    }
+}
+
+@Composable
+private fun coilComposeAsync(path: String): androidx.compose.ui.graphics.painter.Painter {
+    // No Coil dependency in this project; decode off the main thread.
+    val bmp by androidx.compose.runtime.produceState<android.graphics.Bitmap?>(null, path) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            android.graphics.BitmapFactory.decodeFile(path)
+        }
+    }
+    return remember(bmp) {
+        if (bmp != null) androidx.compose.ui.graphics.painter.BitmapPainter(bmp.asImageBitmap())
+        else androidx.compose.ui.graphics.painter.ColorPainter(Color.Transparent)
     }
 }
 

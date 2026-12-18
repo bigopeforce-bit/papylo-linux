@@ -4,6 +4,7 @@
 package com.daryan.tessera
 
 import android.content.Context
+import com.daryan.tessera.container.AndroidApp
 import com.daryan.tessera.container.PermissionManifest
 import com.daryan.tessera.ui.customIconColors
 import com.daryan.tessera.ui.customIconShape
@@ -66,23 +67,35 @@ sealed interface HomeItem {
         override val key get() = app.id
     }
 
+    /** An Android (device) app on the home screen. */
+    data class Android(val app: AndroidApp) : HomeItem {
+        override val key get() = app.id
+    }
+
     data class Widget(val widget: HomeWidget) : HomeItem {
         override val key get() = "widget:${widget.id}"
     }
 }
 
 /**
- * A tab's grid: its [apps], as [arrange] left them, and its widgets. A widget goes where it was
- * dragged, ahead of the app that followed it then; one that wasn't dragged yet leads, to be seen.
+ * A tab's grid: its [apps] (Linux) and [androidApps], as arranged, and its widgets. A widget goes
+ * where it was dragged, ahead of the app that followed it then; one not dragged yet leads.
  */
-fun homeItems(tab: String, apps: List<PermissionManifest>, layout: HomeLayout): List<HomeItem> {
-    val widgets = layout.widgets.filter { it.tab == tab }.map { HomeItem.Widget(it) }
-    val items = apps.map<PermissionManifest, HomeItem> { HomeItem.App(it) }.toMutableList()
+fun homeItems(
+    tab: String,
+    apps: List<PermissionManifest>,
+    androidApps: List<AndroidApp>,
+    layout: HomeLayout,
+): List<HomeItem> {
+    val widgets = layout.widgets.filter { it.tab == tab }.map<HomeWidget, HomeItem> { HomeItem.Widget(it) }
+    val items = ArrayList<HomeItem>(apps.size + androidApps.size + widgets.size)
+    for (app in apps) items.add(HomeItem.App(app))
+    for (app in androidApps) items.add(HomeItem.Android(app))
     val order = if (layout.sort == HomeSort.MANUAL) layout.order[tab].orEmpty() else emptyList()
     val placed = widgets.filter { it.key in order }.sortedBy { order.indexOf(it.key) }
-    placed.forEach { widget ->
+    for (widget in placed) {
         val after = order.drop(order.indexOf(widget.key) + 1)
-        val next = after.firstNotNullOfOrNull { key -> items.indexOfFirst { it.key == key }.takeIf { it >= 0 } }
+        val next = after.firstNotNullOfOrNull { key -> items.indexOfFirst { it.key == key }.takeIf { i -> i >= 0 } }
         items.add(next ?: items.size, widget)
     }
     return widgets.filterNot { it in placed } + items

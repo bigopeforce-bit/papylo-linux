@@ -6,6 +6,18 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Home launcher: list installed launchable apps (Android 11+ package visibility). -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
 
     <!-- Being a Bluetooth mouse and keyboard for a PC (the trackpad). No maxSdkVersion on the
          old pair: Tessera targets API 28 on purpose (see the README), and Android keeps asking a
@@ -32,19 +44,22 @@
         android:theme="@style/Theme.Tessera"
         tools:replace="android:name,android:allowBackup">
 
-        <!-- Predictive back (the window shrinking as you swipe) for the launcher only, Android 14+.
-             Not for X11Window or TerminalActivity: opting in stops back reaching them as a key,
-             and Linux apps take it as one (Termux:X11's back action, a mouse's right click). -->
+        <!-- The home screen and app launcher. Also registered as HOME so it can be the phone's
+             default launcher, while keeping the LAUNCHER category so it stays reachable. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:enableOnBackInvokedCallback="true"
             tools:targetApi="34"
             android:launchMode="singleTask"
+            android:stateNotNeeded="true"
+            android:resumeWhilePausing="true"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>

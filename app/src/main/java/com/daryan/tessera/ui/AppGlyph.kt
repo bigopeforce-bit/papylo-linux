@@ -59,7 +59,12 @@ fun AppGlyph(app: PermissionManifest, size: Dp, tint: Color, modifier: Modifier 
 
 /** An app as a small tile, its icon over its name: in search results and the desktop's Start menu. */
 @Composable
-fun CompactAppTile(app: PermissionManifest, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun CompactAppTile(
+    app: PermissionManifest,
+    modifier: Modifier = Modifier,
+    badge: String? = null,
+    onClick: () -> Unit,
+) {
     val (container, onContainer) = appColors(app)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -79,5 +84,8 @@ fun CompactAppTile(app: PermissionManifest, modifier: Modifier = Modifier, onCli
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
+        if (badge != null) {
+            Text(badge, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+        }
     }
 }

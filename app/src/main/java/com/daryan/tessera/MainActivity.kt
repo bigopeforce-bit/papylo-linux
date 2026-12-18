@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.daryan.tessera.files.SharedIn
@@ -19,6 +20,17 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Not again when the activity is recreated with the intent that already started the app.
         if (savedInstanceState == null) handleLaunch(intent)
+        // Registered before Compose's own handlers, so dialogs and sheets still get Back first;
+        // if nothing else takes it, the home root just stays put instead of exiting.
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (!isTaskRoot) {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                    isEnabled = true
+                }
+            }
+        })
         setContent {
             LauncherTheme(systemBars = true) {
                 LauncherApp()
@@ -28,6 +40,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
+        val isHome = intent.hasCategory(Intent.CATEGORY_HOME)
+        if (isHome) {
+            // HOME reselect: return to the home surface.
+            androidx.lifecycle.ViewModelProvider(this)[LauncherViewModel::class.java].onHomePressed()
+        }
         handleLaunch(intent)
     }
 

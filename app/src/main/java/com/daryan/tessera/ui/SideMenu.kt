@@ -17,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Badge
@@ -58,6 +59,12 @@ class MenuActions(
     val about: () -> Unit,
     /** Opens the newer version's page; only shown with [MenuStatus.update]. */
     val update: () -> Unit,
+    /** Makes Tessera the phone's default home launcher. */
+    val setHome: () -> Unit = {},
+    /** Opens the system wallpaper picker. */
+    val wallpaper: () -> Unit = {},
+    /** Whether Tessera is already the default home launcher. */
+    val defaultHome: Boolean = false,
 )
 
 /**
@@ -90,6 +97,16 @@ fun SideMenu(status: MenuStatus, actions: MenuActions) {
                 badge = status.activeInstalls.takeIf { it > 0 },
                 onClick = actions.installs,
             )
+
+            Divider()
+            Heading("Home")
+            Item(
+                if (actions.defaultHome) "Default launcher" else "Set as default launcher",
+                if (actions.defaultHome) "Tessera is already the phone's home screen" else "Use Tessera as the phone's home screen",
+                Icons.Rounded.Home,
+                onClick = actions.setHome,
+            )
+            Item("Wallpaper", "Pick what shows behind the home screen", LauncherIcons.Palette, onClick = actions.wallpaper)
 
             Divider()
             Item("Settings", "Look, display, touch, store, system files", Icons.Rounded.Settings, onClick = actions.settings)

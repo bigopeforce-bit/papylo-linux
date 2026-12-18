@@ -31,7 +31,10 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
+import com.daryan.tessera.container.AndroidApp
+import com.daryan.tessera.container.AndroidApps
 import com.daryan.tessera.container.ChrootBackend
 import com.daryan.tessera.container.ChrootSetup
 import com.daryan.tessera.container.ContainerMenu
@@ -131,11 +134,19 @@ data class AppUpdates(
 )
 
 /** A launcher tab: either a category from the manifests or one the user made. */
-data class LauncherTab(val title: String, val apps: List<PermissionManifest>, val custom: Boolean)
+data class LauncherTab(
+    val title: String,
+    val apps: List<PermissionManifest>,
+    val custom: Boolean,
+    val androidApps: List<com.daryan.tessera.container.AndroidApp> = emptyList(),
+)
 
 const val FAVORITES_TAB = "Favorites"
 
 class LauncherViewModel(app: Application) : AndroidViewModel(app) {
+    /** Emitted when HOME is pressed while already home (reselect). */
+    private val _homeReselect = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val homeReselect = _homeReselect
     private val container = (app as LauncherApplication).container
     val paths = container.paths
     private val probe = HostProbe(paths)
@@ -224,6 +235,47 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     val shortcuts: StateFlow<List<Shortcut>> = container.shortcuts.shortcuts
+
+    /** Android (device) apps, refreshed when packages change. */
+    val androidApps: StateFlow<List<AndroidApp>> =
+        AndroidApps.changes(getApplication())
+            .map { changedPkg ->
+                AndroidApps.invalidateIconCache(androidIconDir, changedPkg)
+                AndroidApps.list(getApplication())
+            }
+            .flowOn(Dispatchers.IO)
+            .stateIn(viewModelScope, SharingStarted.Eagerly, AndroidApps.list(getApplication()))
+
+    private val androidIconDir: File = File(getApplication<Application>().cacheDir, "android-icons")
+
+    suspend fun androidIcon(app: AndroidApp): File? = AndroidApps.icon(getApplication(), app, androidIconDir)
+
+    fun launchAndroid(app: AndroidApp): Boolean = AndroidApps.launch(getApplication(), app)
+
+    fun androidAppInfo(app: AndroidApp) = AndroidApps.appInfo(getApplication(), app)
+
+    fun uninstallAndroid(app: AndroidApp) = AndroidApps.uninstall(getApplication(), app)
+
+    /** Request to make Tessera the default home launcher. */
+    fun requestDefaultHome(context: android.content.Context) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            val rm = context.getSystemService(android.app.role.RoleManager::class.java)
+            if (rm != null && rm.isRoleAvailable(android.app.role.RoleManager.ROLE_HOME) && !rm.isRoleHeld(android.app.role.RoleManager.ROLE_HOME)) {
+                runCatching { context.startActivity(rm.createRequestRoleIntent(android.app.role.RoleManager.ROLE_HOME)) }
+                return
+            }
+        }
+        runCatching { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_HOME_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    }
+
+    fun onHomePressed() { _homeReselect.tryEmit(Unit) }
+
+    fun isDefaultHome(): Boolean {
+        val pm = getApplication<Application>().packageManager
+        val intent = android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME)
+        val res = pm.resolveActivity(intent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)
+        return res?.activityInfo?.packageName == getApplication<Application>().packageName
+    }
 
     /** Adds [shortcut], or saves changes to it; a new one gets an id from its name. */
     fun saveShortcut(shortcut: Shortcut) {
@@ -761,7 +813,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     /**
      * All, then Favorites (once there are any), the categories and the user's own tabs. Pinned
-     * apps lead every tab, in the order they were pinned.
+     * apps lead every tab, in the order they were pinned. Android device apps appear in "All"
+     * and in their own "Phone apps" tab.
      */
     fun tabs(
         apps: List<PermissionManifest>,
@@ -769,13 +822,15 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         pinned: List<String> = emptyList(),
         favorites: List<String> = emptyList(),
         layout: HomeLayout = HomeLayout(),
+        androidApps: List<AndroidApp> = emptyList(),
     ): List<LauncherTab> {
         val apps = apps.filterNot { it.desktop }
+        val visibleDroid = androidApps.filterNot { it.id in layout.hidden }
         val byId = apps.associateBy { it.id }
-        fun tab(title: String, list: List<PermissionManifest>, custom: Boolean = false) =
-            LauncherTab(title, arrange(list, title, layout, pinned), custom)
+        fun tab(title: String, list: List<PermissionManifest>, custom: Boolean = false, droid: List<AndroidApp> = emptyList()) =
+            LauncherTab(title, arrange(list, title, layout, pinned), custom, droid)
         return buildList {
-            add(tab("All", apps))
+            add(tab("All", apps, droid = visibleDroid))
             val favs = favorites.mapNotNull { byId[it] }
             if (favs.isNotEmpty()) add(tab(FAVORITES_TAB, favs))
             // Always there, even empty: it's where new shortcuts are made.
@@ -786,6 +841,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             custom.forEach { t ->
                 add(tab(t.name, apps.filter { it.id in t.appIds }, custom = true))
             }
+            if (visibleDroid.isNotEmpty()) add(tab("Phone apps", emptyList(), droid = visibleDroid))
         }
     }
 
