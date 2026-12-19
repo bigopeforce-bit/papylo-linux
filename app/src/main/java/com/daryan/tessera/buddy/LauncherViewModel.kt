@@ -258,14 +258,19 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Request to make PapyloLinux the default home launcher. */
     fun requestDefaultHome(context: android.content.Context) {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-            val rm = context.getSystemService(android.app.role.RoleManager::class.java)
-            if (rm != null && rm.isRoleAvailable(android.app.role.RoleManager.ROLE_HOME) && !rm.isRoleHeld(android.app.role.RoleManager.ROLE_HOME)) {
-                runCatching { context.startActivity(rm.createRequestRoleIntent(android.app.role.RoleManager.ROLE_HOME)) }
-                return
-            }
+        // Open the Home app settings page directly: this is the most reliable path across
+        // OEMs (Samsung/One UI often ignores the RoleManager request). The user picks
+        // PapyloLinux there.
+        val intents = listOf(
+            android.content.Intent(android.provider.Settings.ACTION_HOME_SETTINGS),
+            // Some builds expose the picker only through the default-apps screen.
+            android.content.Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS),
+            android.content.Intent(android.provider.Settings.ACTION_SETTINGS),
+        )
+        for (intent in intents) {
+            intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (runCatching { context.startActivity(intent) }.isSuccess) return
         }
-        runCatching { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_HOME_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 
     fun onHomePressed() { _homeReselect.tryEmit(Unit) }

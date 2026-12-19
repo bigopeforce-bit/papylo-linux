@@ -362,6 +362,7 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
                     }
                 }
             },
+        // Swipe opens/closes the side menu on touch; mouse still uses the menu button.
         gesturesEnabled = !mousePointer,
         drawerState = drawerState,
         drawerContent = {
@@ -397,8 +398,15 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
                         },
                         settings = closing { showSettings = true },
                         setHome = closing {
-                            if (!vm.isDefaultHome()) vm.requestDefaultHome(context)
-                            else scope.launch { snackbar.showSnackbar("PapyloLinux is already the default launcher") }
+                            val wasDefault = vm.isDefaultHome()
+                            vm.requestDefaultHome(context)
+                            scope.launch {
+                                snackbar.showSnackbar(
+                                    if (wasDefault) "PapyloLinux is already the default launcher"
+                                    else "Choose papylo-linux launcher in Home app settings",
+                                    duration = SnackbarDuration.Long,
+                                )
+                            }
                             defaultHome = vm.isDefaultHome()
                         },
                         defaultHome = defaultHome,
