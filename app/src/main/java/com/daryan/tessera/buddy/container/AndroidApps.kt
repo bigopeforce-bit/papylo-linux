@@ -130,7 +130,7 @@ object AndroidApps {
                 override fun onPackageChanged(packageName: String, user: UserHandle) { trySend(packageName) }
                 override fun onPackagesAvailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) { packageNames.forEach { trySend(it) } }
                 override fun onPackagesUnavailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) { packageNames.forEach { trySend(it) } }
-            }.also { lApps.registerCallback(it) }
+            }.also { lApps.registerCallback(it, android.os.Handler(android.os.Looper.getMainLooper())) }
         } else null
         awaitClose {
             runCatching { context.unregisterReceiver(receiver) }
