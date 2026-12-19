@@ -2,11 +2,16 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <!-- Monochrome ring + P mark for themed icons -->
+    <!-- Monochrome lion head for themed icons -->
+    <!-- Mane -->
     <path android:fillColor="#FFFFFFFF"
-        android:pathData="M54,31 A20,20 0 0,1 54,71 A20,20 0 0,1 54,31 Z M54,39 A12,12 0 0,0 54,63 A12,12 0 0,0 54,39 Z" />
+        android:pathData="M54,24 L59.5,30 L67,26.5 L68.5,34 L76,34.5 L72,42 L77,49 L71.5,54.5 L75,61 L67.5,60.5 L64,68 L57.5,64.5 L54,72 L50.5,64.5 L44,68 L40.5,60.5 L33,61 L36.5,54.5 L31,49 L36,42 L32,34.5 L39.5,34 L41,26.5 L48.5,30 Z
+        M54,32 C45.5,32 39,38.5 39,48 C39,55 41.5,60.5 46,64 L48,68 L54,71 L60,68 L62,64 C66.5,60.5 69,55 69,48 C69,38.5 62.5,32 54,32 Z" />
+    <!-- Face features cut as filled shapes (eyes/nose/mouth simplified) -->
     <path android:fillColor="#FFFFFFFF"
-        android:pathData="M49.2,45.5 L52.2,45.5 L52.2,56.5 L49.2,56.5 Z" />
+        android:pathData="M45.5,48.5 C47,46.5 49.5,46.5 51,48.5 C49.5,50 47,50 45.5,48.5 Z" />
     <path android:fillColor="#FFFFFFFF"
-        android:pathData="M52.0,45.5 L56.2,45.5 A4.3,4.3 0 0,1 56.2,54.1 L52.0,54.1 L52.0,51.6 L55.8,51.6 A1.8,1.8 0 0,0 55.8,48.0 L52.0,48.0 Z" />
+        android:pathData="M57,48.5 C58.5,46.5 61,46.5 62.5,48.5 C61,50 58.5,50 57,48.5 Z" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M51.5,54.5 L54,57 L56.5,54.5 C56,53.5 55,53 54,53 C53,53 52,53.5 51.5,54.5 Z" />
 </vector>
