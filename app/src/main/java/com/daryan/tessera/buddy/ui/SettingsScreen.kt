@@ -70,8 +70,8 @@ import com.daryan.tessera.buddy.store.CatalogState
 
 /**
  * Everything that is set once, in one place, from what people change most to what they rarely
- * touch: how Linux apps look, how they're shown and touched, Tessera's own screens, the store,
- * the Linux system's files, and Tessera itself. Each row hands off to its owner.
+ * touch: how Linux apps look, how they're shown and touched, PapyloLinux's own screens, the store,
+ * the Linux system's files, and PapyloLinux itself. Each row hands off to its owner.
  */
 @Composable
 fun SettingsScreen(
@@ -103,7 +103,7 @@ fun SettingsScreen(
     /** Whether web links Linux apps open go to Android's apps (#17). */
     androidLinks: Boolean,
     onAndroidLinks: (Boolean) -> Unit,
-    /** Low power mode: Tessera's own screens without blur (#21). */
+    /** Low power mode: PapyloLinux's own screens without blur (#21). */
     lowPower: Boolean,
     onLowPower: (Boolean) -> Unit,
     /** What the update check found, this build's version, and the check's switch and button. */
@@ -194,11 +194,11 @@ fun SettingsScreen(
                 Note("Either way, Linux apps list Open in Android among the apps a file or link can be opened with, and phone numbers, mail addresses and map links go to the phone.")
             }
 
-            Group("Tessera's screens") {
+            Group("PapyloLinux's screens") {
                 Row(
                     LauncherIcons.Monitor, "Low power mode",
-                    if (lowPower) "On: no blur behind Tessera's bars, simpler transitions"
-                    else "For slow phones and tablets: turns off blur and other costly effects in Tessera. Linux apps aren't changed",
+                    if (lowPower) "On: no blur behind PapyloLinux's bars, simpler transitions"
+                    else "For slow phones and tablets: turns off blur and other costly effects in PapyloLinux. Linux apps aren't changed",
                     action = { androidx.compose.material3.Switch(checked = lowPower, onCheckedChange = onLowPower) },
                 )
                 customTabs.forEach { tab ->
@@ -246,11 +246,11 @@ fun SettingsScreen(
                 }
             }
 
-            Group("Tessera") {
+            Group("PapyloLinux") {
                 val release = updates.available
                 Row(
                     Icons.Rounded.Refresh,
-                    if (release != null) "Tessera ${release.version} is out" else "Updates",
+                    if (release != null) "PapyloLinux ${release.version} is out" else "Updates",
                     when {
                         updates.checking -> "Checking…"
                         release != null -> "You have $currentVersion. Tap to see what's new and get it"
@@ -262,8 +262,8 @@ fun SettingsScreen(
                 )
                 Row(
                     Icons.Rounded.Refresh, "Tell me about new versions",
-                    if (updates.enabled) "Tessera looks once a day and tells you. Nothing is downloaded or installed by itself"
-                    else "Off: Tessera only looks when you tap Updates",
+                    if (updates.enabled) "PapyloLinux looks once a day and tells you. Nothing is downloaded or installed by itself"
+                    else "Off: PapyloLinux only looks when you tap Updates",
                     action = { androidx.compose.material3.Switch(checked = updates.enabled, onCheckedChange = onUpdateChecks) },
                 )
                 Row(Icons.Rounded.PlayArrow, "Introduction", "The tour from the first run", onClick = onIntro)
@@ -274,7 +274,7 @@ fun SettingsScreen(
 }
 
 /**
- * Which theme Linux apps (and Tessera) wear: the phone's own colors, or an imported Linux theme,
+ * Which theme Linux apps (and PapyloLinux) wear: the phone's own colors, or an imported Linux theme,
  * each shown with its colors. Import adds themes from an archive; a theme's light and dark
  * variants count as one, and System, Light or Dark above picks between them.
  */
@@ -293,7 +293,7 @@ private fun ThemePicker(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp),
     )
-    // The phone's own palette, whatever Tessera wears at the moment (it may be a Linux theme's).
+    // The phone's own palette, whatever PapyloLinux wears at the moment (it may be a Linux theme's).
     val context = LocalContext.current
     val dark = androidx.compose.foundation.isSystemInDarkTheme()
     val phone = if (Build.VERSION.SDK_INT >= 31) {
@@ -323,7 +323,7 @@ private fun ThemePicker(
     }
     Row(
         Icons.Rounded.Add, "Import a Linux theme",
-        "A GTK theme as shared online (.tar.xz, .tar.gz or .zip). Linux apps use it as it is; Tessera takes its colors and corners",
+        "A GTK theme as shared online (.tar.xz, .tar.gz or .zip). Linux apps use it as it is; PapyloLinux takes its colors and corners",
         onClick = onImport,
     )
 }

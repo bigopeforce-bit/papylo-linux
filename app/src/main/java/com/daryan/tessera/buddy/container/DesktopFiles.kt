@@ -250,7 +250,7 @@ class DesktopFiles(private val dir: File) {
          * new generation each time (the window manager only reloads a theme whose path
          * changes), and points [CURRENT] at it. [titlePx]: the title bar's height in X pixels.
          * A [standIn] is for a user keeping their own xfwm4 theme (#57): [DESKTOP_HELPER] sets it
-         * only while xfwm4 has none of theirs (none, or one of Tessera's, gone with its session),
+         * only while xfwm4 has none of theirs (none, or one of PapyloLinux's, gone with its session),
          * so a desktop never falls back to xfwm4's tiny default.
          *
          * It is Circela's look (addy-dclxvi's xfwm4 theme) in the phone's colors: a title bar
@@ -457,7 +457,7 @@ import json, os, re, select, shlex, shutil, subprocess, sys, time
 
 xdir = sys.argv[1]
 cmd_path = os.path.join(xdir, "launcher-desktop")
-theme = os.environ.get("TESSERA_THEME")
+theme = os.environ.get("PAPYLO_THEME")
 current = os.path.join(theme, "desktop", "current") if theme else None
 null = subprocess.DEVNULL
 
@@ -527,7 +527,7 @@ def stamp(path):
         return None
 
 def tessera_theme_or_none():
-    # Whether xfwm4's theme is unset or one of Tessera's (under its theme directory, which a
+    # Whether xfwm4's theme is unset or one of PapyloLinux's (under its theme directory, which a
     # new session starts empty): not one the user picked.
     try:
         out = subprocess.run(["xfconf-query", "-c", "xfwm4", "-p", "/general/theme"],
@@ -705,7 +705,7 @@ def strut(side, px):
         dock.change_property(A("_NET_WM_WINDOW_TYPE"), Xatom.ATOM, 32, [A("_NET_WM_WINDOW_TYPE_DOCK")])
         dock.change_property(A("_NET_WM_STATE"), Xatom.ATOM, 32,
                              [A("_NET_WM_STATE_SKIP_TASKBAR"), A("_NET_WM_STATE_SKIP_PAGER"), A("_NET_WM_STATE_BELOW")])
-        dock.set_wm_name("Tessera dock")
+        dock.set_wm_name("PapyloLinux dock")
         dock.map()
     if side == "left":
         values = [px, 0, 0, 0, 0, g.height - 1, 0, 0, 0, 0, 0, 0]
@@ -734,7 +734,7 @@ def place_shield(side, px, g):
     if shield is None:
         shield = root.create_window(0, 0, 1, 1, 0, 0, X.InputOnly, X.CopyFromParent, override_redirect=True,
                                     event_mask=X.ButtonPressMask | X.ButtonReleaseMask)
-        shield.set_wm_name("Tessera dock input")
+        shield.set_wm_name("PapyloLinux dock input")
         shield.map()
     px = max(1, px)
     if shield_full:
@@ -770,7 +770,7 @@ def ensure_desk(w, h):
         desk.change_property(A("_NET_WM_STATE"), Xatom.ATOM, 32,
                              [A("_NET_WM_STATE_BELOW"), A("_NET_WM_STATE_SKIP_TASKBAR"), A("_NET_WM_STATE_SKIP_PAGER"), A("_NET_WM_STATE_STICKY")])
         desk.set_wm_name("Desktop")
-        desk.set_wm_class("tessera-desktop", "Tessera-desktop")
+        desk.set_wm_class("tessera-desktop", "PapyloLinux-desktop")
         # Takes drops from Linux apps (XDND version 5): files, links.
         desk.change_property(A("XdndAware"), Xatom.ATOM, 32, [5])
         desk.map()
@@ -907,7 +907,7 @@ def xdnd(e):
         drag.clear()
     elif kind == A("XdndDrop"):
         drag["source"] = data[0]
-        desk.convert_selection(A("XdndSelection"), A("text/uri-list"), A("TESSERA_DROP"), data[2])
+        desk.convert_selection(A("XdndSelection"), A("text/uri-list"), A("PAPYLO_DROP"), data[2])
 
 def reply(window, kind, data):
     target = d.create_resource_object("window", window)
@@ -918,7 +918,7 @@ def dropped(e):
     source = drag.pop("source", None)
     ok = 0
     if e.property != X.NONE:
-        p = desk.get_full_property(A("TESSERA_DROP"), X.AnyPropertyType, sizehint=1 << 20)
+        p = desk.get_full_property(A("PAPYLO_DROP"), X.AnyPropertyType, sizehint=1 << 20)
         if p is not None:
             text = p.value.decode(errors="replace") if isinstance(p.value, bytes) else str(p.value)
             uris = [l.strip() for l in text.splitlines() if l.strip() and not l.startswith("#")]
@@ -1026,7 +1026,7 @@ def publish_desktop():
         if n.endswith(".desktop"):
             e = entry(p)
             kind = "link" if e.get("Type") == "Link" else "app"
-            items.append({"name": e.get("Name", n[:-8]), "path": p, "kind": kind, "app": e.get("X-Tessera-Id", "")})
+            items.append({"name": e.get("Name", n[:-8]), "path": p, "kind": kind, "app": e.get("X-PapyloLinux-Id", "")})
         else:
             items.append({"name": n, "path": p, "kind": "dir" if os.path.isdir(p) else "file"})
     order = {"app": 0, "link": 1, "dir": 2, "file": 3}
@@ -1070,7 +1070,7 @@ def shortcut(spec):
     path = os.path.join(desktop_dir, "tessera-%s.desktop" % safe)
     name = str(spec["name"]).replace("\n", " ")
     with open(path, "w") as f:
-        f.write("[Desktop Entry]\nType=Application\nName=%s\nExec=%s\nX-Tessera-Id=%s\n"
+        f.write("[Desktop Entry]\nType=Application\nName=%s\nExec=%s\nX-PapyloLinux-Id=%s\n"
                 % (name, " ".join(shlex.quote(str(a)) for a in spec["argv"]), spec["id"]))
     os.chmod(path, 0o755)
 

@@ -4,7 +4,7 @@
              zink_resource_reference(&ctx->fb_resolve[i], NULL);
              continue;
           }
-+         /* Tessera: a swapchain image is acquired before the batch uses it; using it first
++         /* papylo-linux: a swapchain image is acquired before the batch uses it; using it first
 +          * read the image at dt_idx UINT32_MAX (an MSAA window resolving into the swapchain
 +          * crashed on its first frame, e.g. SFML apps asking for antialiasing).
 +          */

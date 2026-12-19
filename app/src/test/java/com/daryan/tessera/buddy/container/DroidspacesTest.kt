@@ -36,7 +36,7 @@ class DroidspacesTest {
 
     // ------------------------------------------------------------ config
 
-    @Test fun `config keys Tessera cares about are read and the rest ignored`() {
+    @Test fun `config keys PapyloLinux cares about are read and the rest ignored`() {
         val c = DroidspacesConfig.parse("web", sample)
         assertEquals("web", c.name)
         assertEquals("/data/local/Droidspaces/Containers/web/rootfs.img", c.rootfs)
@@ -66,8 +66,8 @@ class DroidspacesTest {
     @Test fun `bridge binds share every session and the script, read-only`() {
         assertEquals(
             listOf(
-                DroidspacesBind("/app/cache/sessions", "/mnt/tessera/sessions"),
-                DroidspacesBind("/app/files/droidspaces", "/mnt/tessera/bin", readOnly = true),
+                DroidspacesBind("/app/cache/sessions", "/mnt/papylo/sessions"),
+                DroidspacesBind("/app/files/droidspaces", "/mnt/papylo/bin", readOnly = true),
             ),
             bridge,
         )
@@ -104,7 +104,7 @@ class DroidspacesTest {
     @Test fun `a config with no bind line gets one at the end`() {
         val out = DroidspacesConfig.withBinds("name=a\nrootfs_path=/x\n", bridge)
         assertEquals(listOf("name=a", "rootfs_path=/x"), out.lines().take(2))
-        assertTrue(out.lines()[2].startsWith("bind_mounts=/app/cache/sessions:/mnt/tessera/sessions,"))
+        assertTrue(out.lines()[2].startsWith("bind_mounts=/app/cache/sessions:/mnt/papylo/sessions,"))
         assertEquals("bind_mounts=/a:/b\n", DroidspacesConfig.withBinds("", listOf(DroidspacesBind("/a", "/b"))))
     }
 
@@ -140,18 +140,18 @@ class DroidspacesTest {
     // ------------------------------------------------------------ finding containers
 
     private val listing = """
-        @@TESSERA debian
+        @@PAPYLO debian
         @@PID 4242
         name=debian
         rootfs_path=/data/local/Droidspaces/Containers/debian/rootfs.img
         enable_android_storage=1
-        bind_mounts=/app/cache/sessions:/mnt/tessera/sessions,/app/files/droidspaces:/mnt/tessera/bin:ro
-        @@TESSERA Ubuntu-24
+        bind_mounts=/app/cache/sessions:/mnt/papylo/sessions,/app/files/droidspaces:/mnt/papylo/bin:ro
+        @@PAPYLO Ubuntu-24
         @@PID NONE
         name=Ubuntu-24
         rootfs_path=/data/local/Droidspaces/Containers/Ubuntu-24/rootfs
         net_mode=host
-        @@TESSERA bad name; rm -rf /
+        @@PAPYLO bad name; rm -rf /
         @@PID 77
         name=evil
     """.trimIndent()
@@ -180,7 +180,7 @@ class DroidspacesTest {
 
     @Test fun `the listing carries each container's release and the launch tools it lacks`() {
         val text = """
-            @@TESSERA arch
+            @@PAPYLO arch
             @@PID 900
             name=arch
             @@RELEASE
@@ -189,7 +189,7 @@ class DroidspacesTest {
             PRETTY_NAME="Arch Linux"
 
             @@MISSING setpriv bogus
-            @@TESSERA kali
+            @@PAPYLO kali
             @@PID NONE
             name=kali
             rootfs_path=/data/local/Droidspaces/Containers/kali/rootfs
@@ -199,14 +199,14 @@ class DroidspacesTest {
             VERSION_CODENAME=kali-rolling
 
             @@MISSING
-            @@TESSERA img
+            @@PAPYLO img
             @@PID NONE
             rootfs_path=/x/rootfs.img
         """.trimIndent()
         val (arch, img, kali) = DroidspacesHost.parseListing(text, bridge)
         assertEquals("arch", arch.release?.id)
         assertFalse(arch.supported)
-        // Only the tools Tessera asked about; nothing after the marker leaks into the config.
+        // Only the tools PapyloLinux asked about; nothing after the marker leaks into the config.
         assertEquals(listOf("setpriv"), arch.missingTools)
         assertEquals("arch", arch.config.name)
         assertTrue(kali.supported)
@@ -292,10 +292,10 @@ class DroidspacesTest {
         val line = backend.buildPipedLaunch(notes, session).argv[2]
         val chunkArgs = testEncodeSettings(backend.settings(notes, session))
             .chunked(DroidspacesBackend.SETTINGS_ARG_CHUNK_SIZE).joinToString(" ") { shellQuote(it) }
-        assertTrue(line, line.startsWith("p=\$($binary --name=debian pid) && f=/proc/\$p/root/run/.tessera-stdin-s3 "))
+        assertTrue(line, line.startsWith("p=\$($binary --name=debian pid) && f=/proc/\$p/root/run/.PapyloLinux-stdin-s3 "))
         assertTrue(line, "mkfifo -m 600 \"\$f\"" in line)
         assertTrue(line, "exec 3<&0; cat <&3 > \"\$f\" & c=\$!; exec 3<&-; " in line)
-        assertTrue(line, "/mnt/tessera/bin/enter.sh s3 ${Droidspaces.STDIN_FIFO_FLAG} $chunkArgs; s=\$?; " in line)
+        assertTrue(line, "/mnt/papylo/bin/enter.sh s3 ${Droidspaces.STDIN_FIFO_FLAG} $chunkArgs; s=\$?; " in line)
         assertTrue(line, line.endsWith("kill \$c 2>/dev/null; rm -f \"\$f\"; exit \$s"))
         // Apps on a terminal are started as before.
         assertFalse(Droidspaces.STDIN_FIFO_FLAG in backend.buildLaunch(notes, session).argv[2])
@@ -308,7 +308,7 @@ class DroidspacesTest {
         val chunks = testEncodeSettings(settings).chunked(DroidspacesBackend.SETTINGS_ARG_CHUNK_SIZE)
         val chunkArgs = chunks.joinToString(" ") { shellQuote(it) }
         assertEquals(
-            "exec $binary --name=debian run -- /bin/sh /mnt/tessera/bin/enter.sh s3 $chunkArgs",
+            "exec $binary --name=debian run -- /bin/sh /mnt/papylo/bin/enter.sh s3 $chunkArgs",
             spec.argv[2],
         )
         assertFalse('\n' in spec.argv[2])

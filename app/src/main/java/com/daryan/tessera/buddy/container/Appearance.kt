@@ -31,7 +31,7 @@ data class Appearance(
     val dynamicColor: Boolean = true,
     /**
      * An imported Linux theme's family ([LinuxThemes]), used instead of the phone's colors: by
-     * Linux apps as it is, and for Tessera's own colors and shapes. Null: the phone's colors.
+     * Linux apps as it is, and for PapyloLinux's own colors and shapes. Null: the phone's colors.
      */
     val linuxTheme: String? = null,
 )

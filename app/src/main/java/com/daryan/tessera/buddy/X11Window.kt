@@ -691,11 +691,11 @@ class X11Window : MainActivity.MainActivityTagged() {
 
             override fun open(item: DesktopItem) { desktop?.open(item.path) }
 
-            // A Flathub app's shortcut opens through Tessera (by its id), which gives it its root;
+            // A Flathub app's shortcut opens through PapyloLinux (by its id), which gives it its root;
             // run from inside Linux, it says so.
             override fun addToDesktop(app: PermissionManifest): Boolean = desktop?.addShortcut(
                 app.id, app.name,
-                if (app.flatpak != null) listOf("echo", "${app.name} opens from Tessera's desktop") else argv(app),
+                if (app.flatpak != null) listOf("echo", "${app.name} opens from PapyloLinux's desktop") else argv(app),
             ) ?: false
 
             override fun removeFromDesktop(item: DesktopItem) { desktop?.remove(item.path) }
@@ -1310,7 +1310,7 @@ object X11Back {
 
 /**
  * How tall a desktop's window title bars are on the phone, whatever its scale (#57); or none of
- * Tessera's, leaving xfwm4 on whatever theme the user sets in its own settings.
+ * PapyloLinux's, leaving xfwm4 on whatever theme the user sets in its own settings.
  */
 enum class TitleBars(val label: String, val dp: Int?) {
     SMALL("Small", 28),

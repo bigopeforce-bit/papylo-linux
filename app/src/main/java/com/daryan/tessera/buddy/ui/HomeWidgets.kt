@@ -59,7 +59,7 @@ import kotlinx.coroutines.withContext
 /** How often a stats widget looks again, while it's on screen. */
 private const val STATS_EVERY_MS = 2_000L
 
-/** A widget on one of Tessera's tabs. It has its own settings, whatever's on the phone's home screen. */
+/** A widget on one of PapyloLinux's tabs. It has its own settings, whatever's on the phone's home screen. */
 @Composable
 fun HomeWidgetCard(
     widget: HomeWidget,
@@ -320,7 +320,7 @@ fun WidgetsSheet(
                     ) { Text("Add to the phone's home screen") }
                     if (!canPin) {
                         Text(
-                            "This home screen doesn't take widgets from apps. Hold it and look for Widgets; Tessera's are listed there.",
+                            "This home screen doesn't take widgets from apps. Hold it and look for Widgets; PapyloLinux's are listed there.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Start,

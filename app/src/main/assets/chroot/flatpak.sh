@@ -60,25 +60,25 @@ mount -o remount,bind,ro app
 # as GLib takes it to mean "use portals", and only the settings portal is here.
 ZYPAK=
 if [ -e app/bin/cobalt ]; then
-  printf '#!/bin/sh\np=$1\nshift\nexec "$p" --no-sandbox "$@"\n' > run/host/tessera-zypak-chromium
-  chmod 755 run/host/tessera-zypak-chromium
+  printf '#!/bin/sh\np=$1\nshift\nexec "$p" --no-sandbox "$@"\n' > run/host/papylo-zypak-chromium
+  chmod 755 run/host/papylo-zypak-chromium
   [ -n "$FP_INFO" ] && printf '%s' "$FP_INFO" > .flatpak-info
 fi
 for z in zypak-wrapper.sh zypak-wrapper; do
   [ -e "app/bin/$z" ] || continue
   if [ -z "$ZYPAK" ]; then
-    ZYPAK=run/host/tessera-zypak
-    if [ -e app/bin/cobalt ]; then ZYPAK=run/host/tessera-zypak-chromium
+    ZYPAK=run/host/papylo-zypak
+    if [ -e app/bin/cobalt ]; then ZYPAK=run/host/papylo-zypak-chromium
     else printf '#!/bin/sh\nexec "$@"\n' > "$ZYPAK"; chmod 755 "$ZYPAK"; fi
   fi
   mount --bind "$ZYPAK" "app/bin/$z"
 done
 # Some call zypak's helper straight, "zypak-helper host - <program> <args>" (VSCodium, #18).
 if [ -e app/bin/zypak-helper ]; then
-  printf '#!/bin/sh\nshift\nwhile [ $# -gt 0 ] && [ "$1" != - ]; do shift; done\n[ $# -gt 0 ] && shift\nexec "$@"\n' > run/host/tessera-zypak-helper
-  chmod 755 run/host/tessera-zypak-helper
-  mount --bind run/host/tessera-zypak-helper app/bin/zypak-helper
-  ZYPAK=${ZYPAK:-run/host/tessera-zypak-helper}
+  printf '#!/bin/sh\nshift\nwhile [ $# -gt 0 ] && [ "$1" != - ]; do shift; done\n[ $# -gt 0 ] && shift\nexec "$@"\n' > run/host/papylo-zypak-helper
+  chmod 755 run/host/papylo-zypak-helper
+  mount --bind run/host/papylo-zypak-helper app/bin/zypak-helper
+  ZYPAK=${ZYPAK:-run/host/papylo-zypak-helper}
 fi
 if [ -n "$FP_GL" ] && [ -d "$R$FP_GL" ]; then
   # The extension's folder doesn't exist in the read-only runtime; a tmpfs over its parent
@@ -92,7 +92,7 @@ fi
 for e in usr/etc/*; do ln -s "/$e" "etc/${e#usr/etc/}"; done
 rm -f etc/passwd etc/group etc/hosts etc/resolv.conf
 U=${APP_UID:?APP_UID not set}
-printf 'root:x:0:0:root:/root:/bin/sh\nuser:x:%s:%s:Tessera user:/home/user:/bin/sh\n' "$U" "$U" > etc/passwd
+printf 'root:x:0:0:root:/root:/bin/sh\nuser:x:%s:%s:papylo-linux user:/home/user:/bin/sh\n' "$U" "$U" > etc/passwd
 printf 'root:x:0:\nuser:x:%s:\n' "$U" > etc/group
 printf '127.0.0.1 localhost\n::1 localhost\n' > etc/hosts
 # The container's DNS servers: Android's while its resolv.conf is automatic (as in enter.sh),
@@ -122,8 +122,8 @@ if ! grep '^Features' /proc/cpuinfo | grep -qw sve; then
   mount --bind "$R/run/cpuinfo" proc/cpuinfo
   # Shaders compiled before that are in Mesa's disk cache, which doesn't key them by core.
   for c in "$R/root/.cache" "$R/home/user/.cache"; do
-    if [ -d "$c" ] && [ ! -e "$c/.tessera-no-sve" ]; then
-      rm -rf "$c/mesa_shader_cache" "$c/mesa_shader_cache_db"; touch "$c/.tessera-no-sve"
+    if [ -d "$c" ] && [ ! -e "$c/.papylo-linux-no-sve" ]; then
+      rm -rf "$c/mesa_shader_cache" "$c/mesa_shader_cache_db"; touch "$c/.papylo-linux-no-sve"
     fi
   done
 fi
@@ -153,7 +153,7 @@ mkdir -p "$R/home/user"
 mount --bind "$R/home/user" home/user
 [ -d "$R/usr/share/fonts" ] && { mkdir -p run/host/fonts; mount --bind "$R/usr/share/fonts" run/host/fonts; }
 printf '<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">\n<fontconfig>\n  <dir>/run/host/fonts</dir>\n</fontconfig>\n' > run/host/font-dirs.xml
-for o in tessera-gpu tessera-theme; do
+for o in papylo-gpu papylo-theme; do
   [ -d "$R/opt/$o" ] && { mkdir -p "opt/$o"; mount --bind "$R/opt/$o" "opt/$o"; }
 done
 

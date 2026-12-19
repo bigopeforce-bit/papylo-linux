@@ -8,8 +8,8 @@
 # without unpacking itself into /tmp at every start (--appimage-extract-and-run).
 #
 # Inputs (set by AppImages.installScript before this text): STAGED, the AppImage's path;
-#   SLUG, the folder's name. Leaves, for the launcher to read: .tessera.desktop, the app's
-#   desktop file, and .tessera-icon, its icon as base64 when it's a PNG.
+#   SLUG, the folder's name. Leaves, for the launcher to read: .papylo.desktop, the app's
+#   desktop file, and .papylo-icon, its icon as base64 when it's a PNG.
 set -e
 d=/opt/appimages/$SLUG
 t=$d.new
@@ -49,17 +49,17 @@ rm -f -- "$STAGED"
 chmod -R a+rX "$d"
 
 f=$(ls "$d"/*.desktop 2>/dev/null | head -n 1)
-if [ -n "$f" ]; then cp -L -- "$f" "$d/.tessera.desktop" 2>/dev/null || true; fi
+if [ -n "$f" ]; then cp -L -- "$f" "$d/.papylo-linux.desktop" 2>/dev/null || true; fi
 
 png() {
   [ -f "$1" ] || return 1
   [ "$(head -c 4 "$1" | od -An -tx1 | tr -d ' \n')" = 89504e47 ] || return 1
   [ "$(wc -c < "$1")" -lt 1500000 ]
 }
-n=$(sed -n 's/^Icon=//p' "$d/.tessera.desktop" 2>/dev/null | head -n 1)
+n=$(sed -n 's/^Icon=//p' "$d/.papylo-linux.desktop" 2>/dev/null | head -n 1)
 for c in "$d/.DirIcon" "$d/$n.png" "$d/$n" $(find "$d/usr/share/icons" "$d/usr/share/pixmaps" -name "$n.png" 2>/dev/null | sort -r | head -n 6); do
   if png "$c"; then
-    base64 "$c" | tr -d '\n' > "$d/.tessera-icon"
+    base64 "$c" | tr -d '\n' > "$d/.papylo-icon"
     break
   fi
 done

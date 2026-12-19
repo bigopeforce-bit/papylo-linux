@@ -12,7 +12,7 @@
        if (wsi->sw) {
           wsi->WaitForFences(vk_device_to_handle(dev),
                              1, &swapchain->fences[image_index], true, ~0ull);
-+         /* Tessera: the frame may sit in non-coherent cached memory; drop stale lines. */
++         /* papylo-linux: the frame may sit in non-coherent cached memory; drop stale lines. */
 +         VkDeviceMemory cpu_mem = image->blit.memory != VK_NULL_HANDLE ?
 +            image->blit.memory : image->memory;
 +         if (image->cpu_map && cpu_mem != VK_NULL_HANDLE) {
@@ -33,7 +33,7 @@
  
 -   if (wsi->sw)
 -      req_props |= VK_MEMORY_PROPERTY_HOST_CACHED_BIT;
-+   /* Tessera: frames the CPU reads back go in cached memory that isn't coherent, and are
++   /* papylo-linux: frames the CPU reads back go in cached memory that isn't coherent, and are
 +    * invalidated before each read (see wsi_common_queue_present). On Adreno (KGSL) the
 +    * cached coherent kind is IO-coherent, and the CPU read stale cache lines of what the
 +    * GPU drew: blocks of old or blank pixels. Uncached memory, used before, is always

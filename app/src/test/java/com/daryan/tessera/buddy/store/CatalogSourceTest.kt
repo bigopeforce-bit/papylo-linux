@@ -10,7 +10,7 @@ import org.junit.Test
 class CatalogSourceTest {
     private fun release(text: String) = GuestRelease.parse(text)
 
-    @Test fun `debian uses its own suite, and no release means Tessera's Debian`() {
+    @Test fun `debian uses its own suite, and no release means PapyloLinux's Debian`() {
         val s = CatalogSource.forRelease(release("ID=debian\nVERSION_CODENAME=bookworm\n"), "arm64")
         assertEquals("debian-bookworm", s.key)
         assertEquals("https://deb.debian.org/debian", s.mirror)

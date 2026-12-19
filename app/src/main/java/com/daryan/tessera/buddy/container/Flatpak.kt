@@ -8,7 +8,7 @@ import kotlinx.serialization.Serializable
 /**
  * Where an installed Flathub app's files are, in the container, and how to start it. Flatpak
  * itself installs them (`flatpak install`, as root), but can't run them: `flatpak run` needs
- * bubblewrap, and bubblewrap needs user namespaces, which Android kernels don't have. So Tessera
+ * bubblewrap, and bubblewrap needs user namespaces, which Android kernels don't have. So PapyloLinux
  * runs them itself, in a root of their own: the runtime at /usr, the app at /app, the runtime's
  * GL extension where the runtime expects it (see the backends' buildFlatpakLaunch).
  */
@@ -53,7 +53,7 @@ object Flatpak {
      * Installs [id] for aarch64. Flatpak's post-install steps (icon caches) need bubblewrap and
      * fail; the app is there all the same, so success is its deployed files, not the exit code.
      * Not --noninteractive: that prints no progress, and [FlatpakProgress] reads the bar it draws.
-     * [bwrap] is Tessera's stand-in for bubblewrap (assets/flatpak/bwrap.sh), which apps whose
+     * [bwrap] is PapyloLinux's stand-in for bubblewrap (assets/flatpak/bwrap.sh), which apps whose
      * maker ships them separately (VS Code) need to unpack them, and the triggers to run.
      */
     fun installScript(id: String, fsync: Boolean = true, bwrap: String? = null): String {
@@ -84,12 +84,12 @@ object Flatpak {
         }
 
     /** Where the install's own /tmp gets the bubblewrap stand-in. */
-    const val BWRAP = "/tmp/.tessera-bwrap"
+    const val BWRAP = "/tmp/.PapyloLinux-bwrap"
 
     /** Writes [script] to [BWRAP] and tells flatpak to run it in bubblewrap's place. */
     internal fun bwrapScript(script: String): String {
-        require("\nTESSERA_BWRAP\n" !in "\n$script\n") { "the stand-in can't contain its heredoc's end" }
-        return "cat > $BWRAP <<'TESSERA_BWRAP'\n${script.trimEnd('\n')}\nTESSERA_BWRAP\n" +
+        require("\nPAPYLO_BWRAP\n" !in "\n$script\n") { "the stand-in can't contain its heredoc's end" }
+        return "cat > $BWRAP <<'PAPYLO_BWRAP'\n${script.trimEnd('\n')}\nPAPYLO_BWRAP\n" +
             "chmod 755 $BWRAP; export FLATPAK_BWRAP=$BWRAP; "
     }
 
@@ -209,7 +209,7 @@ object Flatpak {
      * from [GpuDriver.env]).
      */
     fun env(ref: FlatpakRef, gpu: Boolean, sessionEnv: Map<String, String>): Map<String, String> = buildMap {
-        // What the runtime and app ask for, under what Tessera sets (the cursor, the theme).
+        // What the runtime and app ask for, under what PapyloLinux sets (the cursor, the theme).
         putAll(ref.env.filterKeys { it !in sessionEnv })
         // The app's own PATH when it sets one (AAT puts its Java there: /app/jre/bin), with the
         // usual two in it all the same.

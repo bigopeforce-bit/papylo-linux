@@ -3,15 +3,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Builds the theme pack for Linux apps (docs/LOOK-AND-FEEL.md): what Debian doesn't package,
-# from pinned, checksummed releases, staged as /opt/tessera-theme:
+# from pinned, checksummed releases, staged as /opt/papylo-theme:
 #  - adw-gtk3 (LGPL-2.1), libadwaita's look for GTK 3 apps, light and dark. Debian trixie
-#    doesn't package it. Tessera recolors it with the phone's palette at launch (ThemeFiles).
+#    doesn't package it. papylo-linux recolors it with the phone's palette at launch (ThemeFiles).
 #  - Bibata Modern Ice (GPL-3.0), a white cursor with rounded corners, in place of X's sharp
 #    black one.
 #
-# Packs the result as build/theme/assets/theme/tessera-theme.tgz (bundled into the APK by
+# Packs the result as build/theme/assets/theme/papylo-theme.tgz (bundled into the APK by
 # app/build.gradle.kts; builds without it leave GTK 3 apps on Debian's stock Adwaita and the
-# pointer on X's own), unpacked into a container's /opt/tessera-theme. Nothing is compiled: any
+# pointer on X's own), unpacked into a container's /opt/papylo-theme. Nothing is compiled: any
 # host with curl and Python 3 (the archives are repacked by Python, as their symlinks can't be
 # unpacked on Windows).
 #   scripts/theme/build-theme.sh
@@ -41,10 +41,10 @@ curl -fsSL -o adw-gtk3.LICENSE "https://raw.githubusercontent.com/lassekongo83/a
 curl -fsSL -o bibata.LICENSE "https://raw.githubusercontent.com/ful1e5/Bibata_Cursor/v$BIBATA_VERSION/LICENSE"
 
 python=$(command -v python3 || command -v python)
-"$python" - "$OUT/tessera-theme.tgz" <<'PY'
+"$python" - "$OUT/papylo-theme.tgz" <<'PY'
 import io, struct, sys, tarfile
 
-PREFIX = "opt/tessera-theme/share/"
+PREFIX = "opt/papylo-theme/share/"
 # Cursor sizes kept: X screens are already scaled up 1.5 to 3 times, and the 14 sizes up to 96
 # Bibata ships would make the pack 30 MB unpacked.
 CURSOR_SIZES = {16, 20, 24, 28, 32}
@@ -88,7 +88,7 @@ def add_file(out, name, path):
     out.addfile(info, io.BytesIO(data))
 
 with tarfile.open(sys.argv[1], "w:gz", format=tarfile.GNU_FORMAT) as out:
-    for d in ["opt", "opt/tessera-theme", PREFIX.rstrip("/"), PREFIX + "themes", PREFIX + "icons", PREFIX + "licenses"]:
+    for d in ["opt", "opt/papylo-theme", PREFIX.rstrip("/"), PREFIX + "themes", PREFIX + "icons", PREFIX + "licenses"]:
         add_dir(out, d)
     for archive, into in [("adw-gtk3.tar.xz", "themes/"), ("bibata.tar.xz", "icons/")]:
         with tarfile.open(archive, "r:xz") as src:
@@ -117,4 +117,4 @@ with tarfile.open(sys.argv[1], "w:gz", format=tarfile.GNU_FORMAT) as out:
 PY
 echo "adw-gtk3-$ADW_GTK3_VERSION+bibata-$BIBATA_VERSION-t$PACK_REVISION" > "$OUT/VERSION"
 cd "$HERE" && rm -rf "$WORK"
-echo "$OUT/tessera-theme.tgz ($(cat "$OUT/VERSION"))"
+echo "$OUT/papylo-theme.tgz ($(cat "$OUT/VERSION"))"

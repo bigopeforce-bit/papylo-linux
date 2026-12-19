@@ -208,7 +208,7 @@ def call(c, sender, path, iface, method, params, inv):
     elif method == "GetCapabilities":
         inv.return_value(GLib.Variant("(as)", (["body", "actions"],)))
     else:
-        inv.return_value(GLib.Variant("(ssss)", ("Tessera", "Tessera", "1.0", "1.2")))
+        inv.return_value(GLib.Variant("(ssss)", ("PapyloLinux", "PapyloLinux", "1.0", "1.2")))
 
 def on_bus(c, name):
     global conn

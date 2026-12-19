@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/tessera-icon.png" width="120" alt="Tessera icon">
+<img src="docs/papylo-linux-icon.png" width="120" alt="papylo-linux icon">
 
-# Tessera
+# papylo-linux launcher
 
 ### A real Linux desktop's apps on your phone. As easy as installing an app.
 
@@ -10,18 +10,18 @@ Firefox, GIMP, VS Code, LibreOffice, all of Debian **and Flathub** on Android, e
 icon, its own window and its own card in Recents, running on the phone's GPU and wearing the
 phone's own colors. No terminal setup, no VNC, no guides to follow.
 
-[![Build](https://github.com/daryan044/tessera-linux/actions/workflows/build.yml/badge.svg)](https://github.com/daryan044/tessera-linux/actions/workflows/build.yml)
+[![Build](https://github.com/daryan044/papylo-linux/actions/workflows/build.yml/badge.svg)](https://github.com/daryan044/papylo-linux/actions/workflows/build.yml)
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
 ![Android 7+](https://img.shields.io/badge/Android-7%2B-3DDC84?logo=android&logoColor=white)
 ![Root optional](https://img.shields.io/badge/root-optional-8EE3B8)
 ![Flathub](https://img.shields.io/badge/Flathub-2%2C800%2B%20apps-4A86CF?logo=flathub&logoColor=white)
 ![GPU](https://img.shields.io/badge/GPU-OpenGL%204.6%20%2B%20Vulkan-E2231A)
 
-**[⬇ Download Tessera 0.8.0 (alpha)](https://github.com/daryan044/tessera-linux/releases/download/v0.8.0/tessera-v0.8.0.apk)**
-· [▶ 1-minute demo video](https://github.com/daryan044/tessera-linux/releases/download/v0.4.0/tessera-demo.mp4)
-· [All releases](https://github.com/daryan044/tessera-linux/releases)
+**[⬇ Download papylo-linux launcher 0.8.0 (alpha)](https://github.com/daryan044/papylo-linux/releases/download/v0.8.0/tessera-v0.8.0.apk)**
+· [▶ 1-minute demo video](https://github.com/daryan044/papylo-linux/releases/download/v0.4.0/tessera-demo.mp4)
+· [All releases](https://github.com/daryan044/papylo-linux/releases)
 
-[<img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="54">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/daryan044/tessera-linux)
+[<img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="54">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/daryan044/papylo-linux)
 
 </div>
 
@@ -124,7 +124,7 @@ desktop, Flathub apps too.
 </tr>
 </table>
 
-**Your phone's theme, on Linux apps.** The same apps in dark mode, before and after Tessera's
+**Your phone's theme, on Linux apps.** The same apps in dark mode, before and after papylo-linux's
 theming (GTK 3's Nemo and LibreOffice Impress):
 
 <table>
@@ -136,13 +136,13 @@ theming (GTK 3's Nemo and LibreOffice Impress):
 </tr>
 </table>
 
-## Why Tessera
+## Why papylo-linux
 
 Running Linux on a phone has always meant a terminal app, a pile of commands from a forum post,
 a VNC viewer showing a whole desktop shrunk to a phone screen, and starting over when something
-breaks. Tessera turns all of that into an app launcher:
+breaks. papylo-linux turns all of that into an app launcher:
 
-1. **Open Tessera and tap Install.** It downloads Debian 13 (digest-verified) and sets it up.
+1. **Open papylo-linux and tap Install.** It downloads Debian 13 (digest-verified) and sets it up.
 2. **Pick apps from the Store.** Debian's catalog of nearly 2,000 desktop apps, and with one tap
    **Flathub's 2,800+**, with icons, screenshots, categories and search. Installs run in the
    background.
@@ -153,15 +153,15 @@ That's it. Everything below happens on its own.
 ## What makes it different
 
 ### 🐚 A full Linux shell, like Termux *(and AnLinux and Andronix in one)*
-Tessera isn't only for windowed apps. Its **Terminal** is a complete Linux shell on your phone,
+papylo-linux isn't only for windowed apps. Its **Terminal** is a complete Linux shell on your phone,
 the way people use Termux: `apt install` anything from Debian's ~60,000 packages, `ssh` into
 servers, `git`, `python`, `node`, `gcc`, `rust`, `vim`, `tmux`, `htop`, run servers and scripts,
 compile code. **Root shell** gives you the same as root.
 
 AnLinux and Andronix give you a full distro by pasting scripts into Termux and then a VNC viewer
-for anything graphical. Tessera does all of it from one app:
+for anything graphical. papylo-linux does all of it from one app:
 
-| | Termux | AnLinux / Andronix | Tessera |
+| | Termux | AnLinux / Andronix | papylo-linux |
 |---|---|---|---|
 | Terminal with a real shell | ✅ | via Termux | ✅ built in, extra keys, pinch to zoom |
 | Full Linux distro (Debian, glibc) | ❌ its own package set | ✅ by script, in PRoot | ✅ one tap, PRoot **or chroot**, or your own Droidspaces container |
@@ -172,34 +172,34 @@ for anything graphical. Tessera does all of it from one app:
 | Flathub apps | ❌ | ❌ | ✅ |
 | App store, permissions per app | ❌ | ❌ | ✅ |
 
-Anything you'd do in a Termux session or an Andronix distro, you can do in Tessera's terminal,
+Anything you'd do in a Termux session or an Andronix distro, you can do in papylo-linux's terminal,
 with the same Linux underneath. The one thing it doesn't copy is Termux's own add-ons, like
 Termux:API's phone sensors and SMS commands.
 
 ### 📦 Flathub, on a phone, without root
 Flatpak normally needs **bubblewrap**, which needs **user namespaces**, which Android kernels don't
-have. So `flatpak run` simply can't work on a phone. Tessera runs Flathub apps anyway:
-- **Flatpak installs, Tessera runs.** `flatpak` downloads apps and runtimes as usual; Tessera then
+have. So `flatpak run` simply can't work on a phone. papylo-linux runs Flathub apps anyway:
+- **Flatpak installs, papylo-linux runs.** `flatpak` downloads apps and runtimes as usual; papylo-linux then
   builds each app's world itself: the runtime mounted at `/usr`, the app at `/app`, the runtime's
   GL drivers where it expects them. In PRoot mode that's done with path translation, **no root
   at all**; in chroot mode with a private mount namespace; in Droidspaces, inside each launch's
   private mount namespace in the selected container.
 - **Full integration, not a side door.** A Flathub app gets the same window, Recents cards,
   keyboard, sound, clipboard, theme and per-app permissions as every Debian app.
-- **On the GPU.** Tessera's own Turnip driver loads inside Flathub's runtimes: OpenGL 4.6 on
+- **On the GPU.** papylo-linux's own Turnip driver loads inside Flathub's runtimes: OpenGL 4.6 on
   Adreno, confirmed with Flathub's mpv.
 - **VS Code and other Electron apps.** Apps whose makers ship them apart (VS Code, 1Password)
-  install and start: Tessera stands in for the bubblewrap and zypak steps they expect.
+  install and start: papylo-linux stands in for the bubblewrap and zypak steps they expect.
 - **Progress you can follow.** Installs show flatpak's own progress, each runtime it brings and
   the download speed, and Flathub apps uninstall from the home screen like any other.
 - **Optional, and one tap.** The Store switches between **Debian** and **Flathub**; the first
   time, one button installs flatpak and adds Flathub. 2,800+ arm64 apps, with screenshots.
 
 ### 🎨 Linux apps that look like Android apps
-Linux apps usually look like a 2010 desktop on a phone. Tessera themes them with **your phone's
+Linux apps usually look like a 2010 desktop on a phone. papylo-linux themes them with **your phone's
 Material You colors**, taken from your wallpaper, and **follows dark mode live**: flip Android to
 dark and every open Linux app turns dark within seconds, no restart.
-- **GTK 3** with a recolored adw-gtk3, **GTK 4 / libadwaita** through a settings portal Tessera
+- **GTK 3** with a recolored adw-gtk3, **GTK 4 / libadwaita** through a settings portal papylo-linux
   serves itself, **Qt** through its GTK theme, **LibreOffice** on its modern GTK front end,
   **Firefox** and Chromium apps following light and dark.
 - **A white, rounded pointer** (Bibata) instead of X's sharp black arrow, in every app.
@@ -221,7 +221,7 @@ Hold the home screen for **Edit layout**, **Home settings** and **Widgets**. Dra
 own order on each tab, choose how many fit across and how big they are, sort by name, recent use or
 category, hide apps, and give any icon its own color.
 
-Four widgets, for Tessera's home screen and the phone's: **App**, **Running apps** (tap one to jump
+Four widgets, for papylo-linux's home screen and the phone's: **App**, **Running apps** (tap one to jump
 to its window), **This phone** (memory and storage rings) and **Quick command**. Each one you add
 has its own settings, and on Android 12 and newer the phone's take your wallpaper's colors.
 
@@ -246,12 +246,12 @@ Installs page and the menu all have **Install from a file**, which takes you to 
 - **.deb:** apt installs it with whatever it needs.
 - **.flatpak:** a build its maker hands out, not on Flathub. flatpak installs it, its runtime
   comes from Flathub, and it opens from your apps like any Flathub app.
-- **AppImage:** Tessera unpacks it into Linux once and adds it to your apps with its own icon and
+- **AppImage:** papylo-linux unpacks it into Linux once and adds it to your apps with its own icon and
   permissions. No FUSE, no `--appimage-extract-and-run` at every start. It has to be the arm64
-  (aarch64) download; Tessera says so when it isn't.
+  (aarch64) download; papylo-linux says so when it isn't.
 
 ### 🔗 Open in Linux, from any Android app
-Tessera is in Android's **Open with** and **Share** menus: send a photo, a document or a link from
+papylo-linux is in Android's **Open with** and **Share** menus: send a photo, a document or a link from
 any app, then pick a Linux app for it, or anything you like from **All apps**. Files are copied to
 `From-Android` in your Linux home. On Android 12 and newer, tapped web links go to your default
 browser, so use **Share** to send a link to Linux.
@@ -271,7 +271,7 @@ records what the phone hears, a USB audio interface included while one is plugge
 
 ### 📊 Task manager
 Every Linux process, live CPU and memory per app, and **End task** with a two-tap "Sure?" right
-on each app's card. It sees everything Tessera runs, its own X servers and root helpers included,
+on each app's card. It sees everything papylo-linux runs, its own X servers and root helpers included,
 even ones left behind by an earlier run.
 
 The **Sessions** page shows each running app's CPU and RAM as meters, a badge when it draws on the
@@ -287,7 +287,7 @@ GPU, and a GPU meter for the whole phone. What apps printed is under **Logs** in
 
 ### ⌨️ Feels native, not emulated
 - **The Android keyboard opens by itself** when you tap into a text field in a Linux app, and
-  hides when you leave it. Tessera listens to the app's accessibility events to know.
+  hides when you leave it. papylo-linux listens to the app's accessibility events to know.
 - **Clipboard works both ways** between Linux and Android apps.
 - **Sound** plays through Android, per app.
 - **Touch is touch:** scroll and pinch in Firefox with your fingers, or switch an app to touchpad
@@ -299,12 +299,12 @@ GPU, and a GPU meter for the whole phone. What apps printed is under **Logs** in
   first-person games that expect a keyboard and mouse play by touch.
 
 ### 🚀 Real GPU acceleration on Snapdragon phones
-- Tessera ships its own build of Mesa: **Turnip** (Vulkan for Adreno GPUs, talking to Android's
+- papylo-linux ships its own build of Mesa: **Turnip** (Vulkan for Adreno GPUs, talking to Android's
   own GPU driver interface) and **Zink** (OpenGL on top of it). Apps get **OpenGL 4.6 and
   Vulkan** with no setup; on an Adreno 740, glxgears runs at ~240 fps.
 - **Fast at full resolution too:** frames reach the screen through shared memory, in one piece,
   without tearing. At 1440×2994, glxgears went from 70 to 166 fps and glmark2 from 71 to 159.
-- **Firefox on the GPU:** Tessera turns on its GPU drawing in GPU sessions, so scrolling and video
+- **Firefox on the GPU:** papylo-linux turns on its GPU drawing in GPU sessions, so scrolling and video
   keep up, and video plays at a steady pace in sync with its sound.
 - **Graphics fixes per app:** hold an app's icon (**Look and graphics**) to switch its GPU off or
   turn on workarounds for driver bugs, named after what you see ("Fix black blocks", "Fix
@@ -323,12 +323,12 @@ GPU, and a GPU meter for the whole phone. What apps printed is under **Logs** in
 
 ### 🧊 Your own containers, with Droidspaces *(new, experimental)*
 Already run Linux containers with [Droidspaces](https://github.com/ravindu644/Droidspaces-OSS)?
-Pick one in Setup and Tessera runs its apps the way it runs its own: each in an Android window,
+Pick one in Setup and papylo-linux runs its apps the way it runs its own: each in an Android window,
 with its own Recents card, theme, sound, GPU and per-app permissions.
 - **Debian, Ubuntu and their family:** Debian, Ubuntu, Kali, Mint and other systems built on them.
-  Setup reads what each container is and blocks the ones Tessera can't drive yet (Arch is on the
+  Setup reads what each container is and blocks the ones papylo-linux can't drive yet (Arch is on the
   [roadmap](docs/ROADMAP.md#phase-8-droidspaces-containers)). If the container lacks the tools
-  Tessera's launcher needs, **Install util-linux** adds them.
+  papylo-linux's launcher needs, **Install util-linux** adds them.
 - **Each container its own apps.** The Apps tab lists what's in the picked container, its own menu
   entries included, and nothing installed elsewhere.
 - **The right store.** The Store reads the container's own catalog: Debian's for its release,
@@ -347,7 +347,7 @@ with its own Recents card, theme, sound, GPU and per-app permissions.
   keyboard still pops up by itself for text fields.
 
 ### 🔌 USB devices, drives and flashing tools *(experimental)*
-- Give an app a USB device, and Tessera asks Android's permission and hands it over at launch.
+- Give an app a USB device, and papylo-linux asks Android's permission and hands it over at launch.
   Inside, apps use it through libusb as usual, even in PRoot mode, where Android normally keeps
   apps away from USB entirely.
 - **All USB** for tools like fastboot, adb, heimdall and EDL: in chroot mode the bus is shared
@@ -367,15 +367,15 @@ with its own Recents card, theme, sound, GPU and per-app permissions.
   Comes with Claude Code, which installs itself on first run.
 - **Apps installed any way show up:** apt in a terminal, a downloaded .deb, all listed.
 - **Missing a library?** When an app stops for a missing library, program, Python module or
-  GObject typelib, Tessera says what it needs, finds the Debian package with it, installs it and
+  GObject typelib, papylo-linux says what it needs, finds the Debian package with it, installs it and
   opens the app again.
 - **Your network's DNS:** Linux uses Android's DNS servers, so VPNs and networks that only allow
   their own resolver work. Set your own in the config editor and they stay.
 - **Back up and restore:** Setup saves the whole Linux system, apps and home folder included, as
   one file, and puts it back after a reinstall instead of downloading everything again.
-- **Tells you about new versions:** once a day Tessera looks at its releases and says when there's
+- **Tells you about new versions:** once a day papylo-linux looks at its releases and says when there's
   a newer one, with what's new. Nothing is downloaded or installed by itself, and it can be off.
-- **Low power mode** for slow phones and tablets: no blur behind Tessera's bars.
+- **Low power mode** for slow phones and tablets: no blur behind papylo-linux's bars.
 - **Compositing, per app:** for GTK 4 apps that draw black boxes where something should be
   see-through. Hold the app's icon → Look and graphics.
 - **Touch or mouse, per app:** each app keeps the input mode picked in its window's panel.
@@ -387,9 +387,9 @@ with its own Recents card, theme, sound, GPU and per-app permissions.
   Android's background process limit in one tap (with root) or shows the adb command.
 - **Material 3 Expressive** design with dynamic colors, blur and your own tabs, pins and
   favorites.
-- **Help that knows how Tessera works:** an intro on first run, and when an app misbehaves, the
-  Claude Code shortcut is handed Tessera's architecture, its known failure modes and the output of
-  the apps that just closed — a container can't read Android's log, so Tessera reaches it in.
+- **Help that knows how papylo-linux works:** an intro on first run, and when an app misbehaves, the
+  Claude Code shortcut is handed papylo-linux's architecture, its known failure modes and the output of
+  the apps that just closed — a container can't read Android's log, so papylo-linux reaches it in.
   Setup → **Copy diagnostics** puts the same thing on your clipboard for any other assistant. A bug
   report is drafted for you; posting it stays your decision.
 
@@ -400,15 +400,15 @@ untested), a few GB of free storage. GPU acceleration needs a Snapdragon (Adreno
 optional. Tested on a Xiaomi 13 Ultra and a Samsung Galaxy S26 Ultra, both on Android 16; chroot
 mode with Magisk and with SukiSU.
 
-1. Download the APK: [tessera-v0.8.0.apk](https://github.com/daryan044/tessera-linux/releases/download/v0.8.0/tessera-v0.8.0.apk)
-   (alpha; see the [releases](https://github.com/daryan044/tessera-linux/releases) for notes and
+1. Download the APK: [tessera-v0.8.0.apk](https://github.com/daryan044/papylo-linux/releases/download/v0.8.0/tessera-v0.8.0.apk)
+   (alpha; see the [releases](https://github.com/daryan044/papylo-linux/releases) for notes and
    newer versions), or build it yourself (below). With [Obtainium](https://github.com/ImranR98/Obtainium),
-   add this repository's URL and it keeps Tessera up to date from its releases.
-2. Open Tessera, go to **Setup** and install Debian. Allow it to lift the background process
+   add this repository's URL and it keeps papylo-linux up to date from its releases.
+2. Open papylo-linux, go to **Setup** and install Debian. Allow it to lift the background process
    limit when asked, so Android doesn't stop your apps.
 3. Open the **Store**, install an app, and tap it.
 
-Tessera can't be on Google Play: it targets Android 9's API level on purpose, because newer levels
+papylo-linux can't be on Google Play: it targets Android 9's API level on purpose, because newer levels
 forbid running programs from app storage, which is where Linux lives (the same trade-off Termux
 makes).
 
@@ -441,7 +441,7 @@ Full detail, item by item: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ```mermaid
 flowchart LR
-    subgraph Android["Tessera (Android app)"]
+    subgraph Android["papylo-linux (Android app)"]
         UI["Launcher, Store, Setup<br/>(Jetpack Compose, Material 3)"]
         SM["Session manager<br/>one container per app"]
         X["Termux:X11 (our fork)<br/>an X server per app, one Android window per X window"]
@@ -468,9 +468,9 @@ flowchart LR
   uses a private mount namespace (and a network namespace when network isn't granted), a minimal
   /dev and an unprivileged user.
 - **Display:** each app gets its own X server and display, so apps can't see each other's
-  windows. A small window manager keeps the app fullscreen; Tessera follows its windows to give
+  windows. A small window manager keeps the app fullscreen; papylo-linux follows its windows to give
   each its own Android task.
-- **Flathub apps:** Debian's flatpak installs them; Tessera runs them in a root of their own
+- **Flathub apps:** Debian's flatpak installs them; papylo-linux runs them in a root of their own
   (runtime at /usr, app at /app) beside the session's helpers, sharing its X socket, D-Bus and
   sound, with no bubblewrap. Droidspaces builds that root inside the selected container's private
   per-app mount namespace; this code path is implemented but still needs device-level testing.
@@ -532,10 +532,10 @@ data.
 
 Release builds (`./gradlew assembleRelease`) are signed with the key in `keystore.properties`
 at the top of the project (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`; never
-committed), or the `TESSERA_KEYSTORE*` environment variables; without either, with the debug key.
+committed), or the `PAPYLO_KEYSTORE*` environment variables; without either, with the debug key.
 GitHub Actions ([build.yml](.github/workflows/build.yml)) builds everything from source on each
-push, and publishes a release for a `v*` tag only when the `TESSERA_KEYSTORE_BASE64`,
-`TESSERA_KEYSTORE_PASSWORD`, `TESSERA_KEY_ALIAS` and `TESSERA_KEY_PASSWORD` secrets are set;
+push, and publishes a release for a `v*` tag only when the `PAPYLO_KEYSTORE_BASE64`,
+`PAPYLO_KEYSTORE_PASSWORD`, `PAPYLO_KEY_ALIAS` and `PAPYLO_KEY_PASSWORD` secrets are set;
 otherwise releases are signed and published by hand.
 
 ## FAQ
@@ -551,10 +551,10 @@ of a VNC desktop. What it doesn't have is Termux's own add-ons such as Termux:AP
 **Which apps work?** Desktop apps from Debian's catalog, Flathub's arm64 apps, and anything you
 install with apt or as a .deb for arm64. Electron apps like VS Code work.
 
-**Flatpak needs bubblewrap. How does Flathub work here?** Flatpak only installs; Tessera runs the
+**Flatpak needs bubblewrap. How does Flathub work here?** Flatpak only installs; papylo-linux runs the
 apps itself, building each one's file system (runtime at /usr, app at /app) with PRoot or a mount
 namespace instead of bubblewrap. Droidspaces does the same inside its per-app namespace. That also
-means no Flatpak sandbox: Tessera's own per-app permissions apply instead.
+means no Flatpak sandbox: papylo-linux's own per-app permissions apply instead.
 
 **Why isn't it on Google Play?** Play requires a newer target API level, and those forbid running
 programs from app storage, which is what Linux needs. F-Droid has no such rule.
@@ -581,14 +581,14 @@ whether the limit is on, and lifts it in one tap with root, or gives you the adb
 matches what you see, or switch its GPU off.
 
 **An app won't start and I can't tell why.** The error is usually in Android's log, which a
-container can't read, so Tessera keeps the output of recently closed apps next to notes on how it
+container can't read, so papylo-linux keeps the output of recently closed apps next to notes on how it
 all works. Open the Claude Code shortcut, which reads both, or use Setup → Copy diagnostics and
 paste it into any AI. Turn it off in Setup if you'd rather nothing were kept; the files never leave
 the phone on their own, and they do name your apps and folders.
 
 ## Thanks
 
-To everyone who reported a problem or asked for something, and so shaped what Tessera does. In
+To everyone who reported a problem or asked for something, and so shaped what papylo-linux does. In
 0.8.0: [@gaussandhisgun](https://github.com/gaussandhisgun) (desktop mouse support, compositing,
 low power mode, MPRIS, opening links and files across Linux and Android),
 [@imhemish](https://github.com/imhemish) (.flatpak files), [@Vikranttiw](https://github.com/Vikranttiw)

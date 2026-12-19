@@ -49,7 +49,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.daryan.tessera.buddy.R
 
-private const val REPO = "https://github.com/daryan044/tessera-linux"
+private const val REPO = "https://github.com/daryan044/PapyloLinux"
 
 /** What the app is built on, and under which license. Mirrors the README's table. */
 private val CREDITS = listOf(
@@ -93,10 +93,10 @@ fun AboutScreen(onClose: () -> Unit) {
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.size(120.dp).clip(MaterialShapes.Cookie12Sided.toShape()).background(MaterialTheme.colorScheme.primaryContainer),
             ) {
-                Image(painterResource(R.drawable.ic_tessera), contentDescription = null, modifier = Modifier.size(96.dp))
+                Image(painterResource(R.drawable.ic_papylo), contentDescription = null, modifier = Modifier.size(96.dp))
             }
             Spacer(Modifier.height(16.dp))
-            Text("Tessera", style = MaterialTheme.typography.headlineMedium)
+            Text("PapyloLinux", style = MaterialTheme.typography.headlineMedium)
             if (version.isNotEmpty()) {
                 Text("Version $version", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

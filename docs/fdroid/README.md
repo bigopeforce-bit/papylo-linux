@@ -1,4 +1,4 @@
-# Tessera on F-Droid
+# papylo-linux on F-Droid
 
 F-Droid builds apps from source on its own servers and signs them with its own key, so the
 F-Droid build and the GitHub/Obtainium build can't update over each other (uninstall one to
@@ -10,7 +10,7 @@ What's in this repository for it:
   version code, icon, screenshots). F-Droid reads it from the tagged commit.
 - `docs/fdroid/com.daryan.tessera.buddy.yml`: a draft of the build recipe, for F-Droid's
   `fdroiddata` repository. It builds the native parts the way CI does (`scripts/`), then the APK
-  unsigned (`-Ptessera.unsigned`), for F-Droid to sign.
+  unsigned (`-Ppapylo.unsigned`), for F-Droid to sign.
 
 To submit:
 
@@ -18,7 +18,7 @@ To submit:
 2. Copy `com.daryan.tessera.buddy.yml` to `metadata/com.daryan.tessera.buddy.yml` in the fork.
 3. Optionally test it with `fdroid build -v -l com.daryan.tessera.buddy` (fdroidserver), or let the
    merge request's CI run it.
-4. Open a merge request ("New app: Tessera"). Reviewers usually ask about:
+4. Open a merge request ("New app: papylo-linux"). Reviewers usually ask about:
    - downloads during the build (Mesa, libusb, PRoot's sources, the theme archives,
      Debian packages): they may want them as pinned `srclibs` or checksummed;
    - the Termux libraries from JitPack;

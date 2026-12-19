@@ -28,8 +28,8 @@ OUT="$ROOT/build/x11/jniLibs"
 git -C "$SRC" submodule update --init --depth 1 --jobs 8
 [ -f "$SRC/local.properties" ] || echo "sdk.dir=$ANDROID_HOME" > "$SRC/local.properties"
 
-# Through Tessera's own project, which leaves out Termux:X11's app modules (their signing setup
-# breaks once F-Droid strips signing configs), with -Ptessera.buildX11 so lorie builds its native
+# Through papylo-linux's own project, which leaves out Termux:X11's app modules (their signing setup
+# breaks once F-Droid strips signing configs), with -Ppapylo.buildX11 so lorie builds its native
 # part rather than taking the prebuilt. A checkout elsewhere (X11_SRC) builds on its own.
 # The Gradle wrapper where there is one; F-Droid takes wrappers out and puts its gradle on PATH.
 gradle_in() { if [ -x "$1/gradlew" ] && [ -f "$1/gradle/wrapper/gradle-wrapper.jar" ]; then echo ./gradlew; else echo gradle; fi; }
@@ -37,7 +37,7 @@ if [ -z "${X11_SRC:-}" ]; then
   # No configuration cache: with it Gradle runs each ABI's CMake configure in parallel, and those
   # patch the Xorg sources in place, guarded only by "unless already applied": two at once both
   # patched, and the X server failed to compile (lorieRecheckGpuCopies defined twice).
-  (cd "$ROOT" && $(gradle_in "$ROOT") --console=plain --no-configuration-cache -Ptessera.buildX11 :lorie:mergeReleaseNativeLibs)
+  (cd "$ROOT" && $(gradle_in "$ROOT") --console=plain --no-configuration-cache -Ppapylo.buildX11 :lorie:mergeReleaseNativeLibs)
 else
   (cd "$SRC" && $(gradle_in "$SRC") --console=plain :lorie:mergeReleaseNativeLibs)
 fi

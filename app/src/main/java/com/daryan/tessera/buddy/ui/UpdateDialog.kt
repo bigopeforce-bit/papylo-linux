@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.daryan.tessera.buddy.Release
 
 /**
- * Says a newer Tessera is out, with its release notes. Tessera doesn't install it: [onGet] opens
+ * Says a newer PapyloLinux is out, with its release notes. PapyloLinux doesn't install it: [onGet] opens
  * the release's page. [onLater] asks again next time the launcher opens; [onSkip] not until a
  * version after this one.
  */
@@ -30,7 +30,7 @@ fun UpdateDialog(release: Release, current: String, onGet: () -> Unit, onLater: 
     AlertDialog(
         onDismissRequest = onLater,
         icon = { Icon(Icons.Rounded.Refresh, null) },
-        title = { Text("Tessera ${release.version} is out") },
+        title = { Text("PapyloLinux ${release.version} is out") },
         text = {
             Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
                 Text("You have $current. Get the new version where you got this one: its release page has the APK, and Obtainium or F-Droid will offer it too.")

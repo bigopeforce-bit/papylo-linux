@@ -307,7 +307,7 @@ private fun stateLabel(s: Char) = when (s) {
 
 /** What a session id outside the launcher's sessions is: the Files tab's shells, apt's jobs. */
 fun backgroundLabel(session: String): String = when {
-    session == com.daryan.tessera.buddy.container.HELPERS -> "Tessera itself: X servers and helpers"
+    session == com.daryan.tessera.buddy.container.HELPERS -> "PapyloLinux itself: X servers and helpers"
     session == "files" -> "Files tab"
     session.startsWith("files-op") -> "Files: copying or extracting"
     session.startsWith("q") && session.drop(1).all(Char::isDigit) -> "Installs (apt)"

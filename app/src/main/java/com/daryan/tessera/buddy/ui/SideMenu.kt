@@ -43,7 +43,7 @@ data class MenuStatus(
     val blocker: String?,
     val running: Int,
     val activeInstalls: Int,
-    /** A newer Tessera's version, when one is out. */
+    /** A newer PapyloLinux's version, when one is out. */
     val update: String? = null,
 )
 
@@ -59,11 +59,11 @@ class MenuActions(
     val about: () -> Unit,
     /** Opens the newer version's page; only shown with [MenuStatus.update]. */
     val update: () -> Unit,
-    /** Makes Tessera the phone's default home launcher. */
+    /** Makes PapyloLinux the phone's default home launcher. */
     val setHome: () -> Unit = {},
     /** Opens the system wallpaper picker. */
     val wallpaper: () -> Unit = {},
-    /** Whether Tessera is already the default home launcher. */
+    /** Whether PapyloLinux is already the default home launcher. */
     val defaultHome: Boolean = false,
 )
 
@@ -79,7 +79,7 @@ fun SideMenu(status: MenuStatus, actions: MenuActions) {
             Header(status)
 
             status.update?.let { version ->
-                Item("Tessera $version is out", "See what's new and get it", LauncherIcons.History, onClick = actions.update)
+                Item("PapyloLinux $version is out", "See what's new and get it", LauncherIcons.History, onClick = actions.update)
             }
 
             Heading("Open")
@@ -102,7 +102,7 @@ fun SideMenu(status: MenuStatus, actions: MenuActions) {
             Heading("Home")
             Item(
                 if (actions.defaultHome) "Default launcher" else "Set as default launcher",
-                if (actions.defaultHome) "Tessera is already the phone's home screen" else "Use Tessera as the phone's home screen",
+                if (actions.defaultHome) "PapyloLinux is already the phone's home screen" else "Use PapyloLinux as the phone's home screen",
                 Icons.Rounded.Home,
                 onClick = actions.setHome,
             )
@@ -128,7 +128,7 @@ private fun Header(status: MenuStatus) {
         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp),
     ) {
         Column(Modifier.padding(20.dp)) {
-            Text("Tessera", style = MaterialTheme.typography.headlineSmall)
+            Text("PapyloLinux", style = MaterialTheme.typography.headlineSmall)
             Spacer(Modifier.height(4.dp))
             Text(status.blocker ?: "Linux is ready", style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(12.dp))

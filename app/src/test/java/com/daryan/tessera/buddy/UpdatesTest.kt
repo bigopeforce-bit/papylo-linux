@@ -28,16 +28,16 @@ class UpdatesTest {
 
     @Test fun `GitHub's latest release is read`() {
         val release = Updates.parse(
-            """{"tag_name": "v0.8.0", "name": "Tessera 0.8.0", "prerelease": false,
-               "html_url": "https://github.com/daryan044/tessera-linux/releases/tag/v0.8.0",
+            """{"tag_name": "v0.8.0", "name": "PapyloLinux 0.8.0", "prerelease": false,
+               "html_url": "https://github.com/daryan044/PapyloLinux/releases/tag/v0.8.0",
                "body": "## New\n- AppImages\n"}""",
         )
-        assertEquals(Release("0.8.0", "https://github.com/daryan044/tessera-linux/releases/tag/v0.8.0", "## New\n- AppImages"), release)
+        assertEquals(Release("0.8.0", "https://github.com/daryan044/PapyloLinux/releases/tag/v0.8.0", "## New\n- AppImages"), release)
     }
 
     @Test fun `a link that isn't the project's is replaced, and other answers are no release`() {
         val release = Updates.parse("""{"tag_name": "v0.8.0", "html_url": "https://example.com/get"}""")
-        assertEquals("https://github.com/daryan044/tessera-linux/releases/tag/v0.8.0", release?.url)
+        assertEquals("https://github.com/daryan044/PapyloLinux/releases/tag/v0.8.0", release?.url)
         assertNull(Updates.parse("""{"message": "API rate limit exceeded"}"""))
         assertNull(Updates.parse("""{"tag_name": "nightly"}"""))
         assertNull(Updates.parse("<html>"))

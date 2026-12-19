@@ -53,9 +53,9 @@ Not checked: Qt 5 platform theme packages, an `adwaita-qt6` equivalent, `dconf` 
 
 ## How it works
 
-Each themed GUI session gets a theme directory, written by the launcher into the session's X11 directory, which the guest sees as `/tmp/.X11-unix/tessera-theme` in both engines (no su needed). `ThemeFiles` writes it from a `Palette` (Android's Material color scheme, from the wallpaper on Android 12+):
+Each themed GUI session gets a theme directory, written by the launcher into the session's X11 directory, which the guest sees as `/tmp/.X11-unix/papylo-theme` in both engines (no su needed). `ThemeFiles` writes it from a `Palette` (Android's Material color scheme, from the wallpaper on Android 12+):
 
-- `share/themes/Tessera-<n>/`: a GTK theme. GTK 3 gets adw-gtk3 from the theme pack (`/opt/tessera-theme`, built by `scripts/theme/build-theme.sh`) with libadwaita's named colors set from the palette. Each new palette gets a new name, because GTK only reloads a theme whose name changed. The session's `XDG_DATA_DIRS` puts this directory first.
+- `share/themes/papylo-linux-<n>/`: a GTK theme. GTK 3 gets adw-gtk3 from the theme pack (`/opt/papylo-theme`, built by `scripts/theme/build-theme.sh`) with libadwaita's named colors set from the palette. Each new palette gets a new name, because GTK only reloads a theme whose name changed. The session's `XDG_DATA_DIRS` puts this directory first.
 - `xsettingsd.conf`: the theme's name, icons, and window buttons (only the menu button; windows are closed from Recents).
 - `portal`: light or dark and the accent color. Written last.
 
@@ -97,7 +97,7 @@ A QML app and a Qt 5 app (VLC, KeePassXC) join the matrix once they're installed
 
 ## Risks and decisions
 
-- **Bundling cost.** `adw-gtk3` is not in trixie and Kvantum's naming changed, so Tessera has to ship and maintain some of this itself. Decide an APK size budget, and whether the theme pack is bundled or downloaded on demand.
+- **Bundling cost.** `adw-gtk3` is not in trixie and Kvantum's naming changed, so papylo-linux has to ship and maintain some of this itself. Decide an APK size budget, and whether the theme pack is bundled or downloaded on demand.
 - **Upstream churn.** `adw-gtk3` tracks GTK and libadwaita versions, and libadwaita can rename its named colors. Pin versions and re-run the matrix on each Debian update.
 - **Performance.** Themes with heavy CSS cost frames in software-rendered sessions. Measure on 6.1's baseline and keep a *classic* option.
 - **GTK 4 limits.** Only the palette changes; the shape stays GNOME's. Say so in the docs.

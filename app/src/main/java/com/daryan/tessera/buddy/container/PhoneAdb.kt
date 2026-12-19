@@ -12,14 +12,14 @@ import java.util.concurrent.TimeUnit
  * The phone still asks, once, whether to allow the container's key, as it would for a PC.
  */
 object PhoneAdb {
-    /** Where adbd listens when Tessera turns it on; one the user set is kept instead. */
+    /** Where adbd listens when PapyloLinux turns it on; one the user set is kept instead. */
     const val PORT = 5555
     /** Debian's adb and fastboot, also wanted by apps with [Permissions.usb]. */
     val PACKAGES = listOf("adb", "fastboot")
     /** Ahead of /usr/bin/adb in PATH. */
     const val WRAPPER = "/usr/local/bin/adb"
     /** host:port the guest's adb reaches the phone at; see [WRAPPER_SCRIPT]. */
-    const val ENV = "TESSERA_ADB"
+    const val ENV = "PAPYLO_ADB"
 
     sealed interface Result {
         /** adbd listens at [address] (127.0.0.1:port). */
@@ -44,7 +44,7 @@ object PhoneAdb {
             if (asRoot) {
                 val target = File(rootfs, WRAPPER.removePrefix("/")).invariantSeparatorsPath
                 append("mkdir -p ${shellQuote(File(target).parent!!)}\n")
-                append("cat > ${shellQuote(target)} <<'TESSERA_EOF'\n$WRAPPER_SCRIPT\nTESSERA_EOF\n")
+                append("cat > ${shellQuote(target)} <<'PAPYLO_EOF'\n$WRAPPER_SCRIPT\nPAPYLO_EOF\n")
                 append("chmod 755 ${shellQuote(target)}\n")
             }
             append(ENABLE_SCRIPT)
@@ -92,7 +92,7 @@ object PhoneAdb {
      */
     private val WRAPPER_SCRIPT = """
         #!/bin/sh
-        # Written by Tessera: in apps allowed to control this phone, ${'$'}$ENV is where it listens.
+        # Written by PapyloLinux: in apps allowed to control this phone, ${'$'}$ENV is where it listens.
         if [ -n "${'$'}$ENV" ]; then
           # Local ports from 5555 up are otherwise scanned for emulators, listing the phone twice.
           export ADB_LOCAL_TRANSPORT_MAX_PORT=5553

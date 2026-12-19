@@ -86,14 +86,14 @@ class NewFeaturesTest {
 
     @Test fun `a PRoot backup goes back only where it was made, on the same kind of processor`() {
         val rootfs = "/data/user/0/com.daryan.tessera.buddy/files/rootfs"
-        val good = tarStart("rootfs/.tessera-backup", LinuxBackup.header(rootfs, "arm64-v8a"))
+        val good = tarStart("rootfs/.PapyloLinux-backup", LinuxBackup.header(rootfs, "arm64-v8a"))
         assertNull(LinuxBackup.refusal(good, rootfs, "arm64-v8a"))
         assertTrue(LinuxBackup.refusal(good, rootfs, "x86_64")!!.contains("another kind of processor"))
         assertTrue(LinuxBackup.refusal(good, "/data/user/10/com.daryan.tessera.buddy/files/rootfs", "arm64-v8a")!!.contains("same user profile"))
         // Chroot mode's backups, and anything else, are turned away before anything is deleted.
         assertNotNull(LinuxBackup.refusal(tarStart("./", ""), rootfs, "arm64-v8a"))
         assertNotNull(LinuxBackup.refusal(ByteArray(100), rootfs, "arm64-v8a"))
-        assertNotNull(LinuxBackup.refusal(tarStart("rootfs/.tessera-backup", "engine=chroot\n"), rootfs, "arm64-v8a"))
+        assertNotNull(LinuxBackup.refusal(tarStart("rootfs/.PapyloLinux-backup", "engine=chroot\n"), rootfs, "arm64-v8a"))
     }
 
     @Test fun `a failed backup says what tar couldn't do, not only that it had errors (#51)`() {
@@ -144,10 +144,10 @@ class NewFeaturesTest {
         assertTrue("x-scheme-handler/https=tessera-android.desktop" in on)
         assertFalse("x-scheme-handler/https" in off)
         assertTrue("x-scheme-handler/tel=tessera-android.desktop" in off)
-        assertTrue("Exec=/tmp/.X11-unix/tessera-open/open %U" in AndroidHandoff.files(true).getValue("share/applications/tessera-android.desktop"))
-        assertEquals("/tmp/.X11-unix/tessera-open/open", guestEnv(firefox, session.copy(androidLinks = true))["BROWSER"])
+        assertTrue("Exec=/tmp/.X11-unix/papylo-open/open %U" in AndroidHandoff.files(true).getValue("share/applications/tessera-android.desktop"))
+        assertEquals("/tmp/.X11-unix/papylo-open/open", guestEnv(firefox, session.copy(androidLinks = true))["BROWSER"])
         assertNull(guestEnv(firefox, session)["BROWSER"])
-        assertTrue(guestEnv(firefox, session).getValue("XDG_DATA_DIRS").startsWith("/tmp/.X11-unix/tessera-open/share:"))
+        assertTrue(guestEnv(firefox, session).getValue("XDG_DATA_DIRS").startsWith("/tmp/.X11-unix/papylo-open/share:"))
     }
 
     // ---- Media controls (#26), compositing (#23)
@@ -166,7 +166,7 @@ class NewFeaturesTest {
         assertTrue("media=${'$'}8" in wrapper && "shift 8" in wrapper)
         assertTrue("[ -n \"${'$'}LAUNCHER_AUDIO\" ] && [ -n \"${'$'}DBUS_SESSION_BUS_ADDRESS\" ]" in wrapper)
         assertTrue("picom --config /dev/null --backend xrender" in wrapper)
-        assertEquals("1", guestEnv(firefox, session.copy(composite = true))["TESSERA_COMPOSITE"])
-        assertNull(guestEnv(firefox, session)["TESSERA_COMPOSITE"])
+        assertEquals("1", guestEnv(firefox, session.copy(composite = true))["PAPYLO_COMPOSITE"])
+        assertNull(guestEnv(firefox, session)["PAPYLO_COMPOSITE"])
     }
 }

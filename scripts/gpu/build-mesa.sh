@@ -9,22 +9,22 @@
 # Cross-compiles inside a Debian trixie root (so the libraries match the containers exactly)
 # and packs the result as build/gpu/assets/gpu/mesa-turnip.tgz (bundled into the APK by
 # app/build.gradle.kts; builds without it just have no GPU acceleration), which the app unpacks
-# into a container's /opt/tessera-gpu when GPU acceleration is on.
+# into a container's /opt/papylo-gpu when GPU acceleration is on.
 #
 # Needs a Linux host (WSL is fine) and root, for the build root:
 #   sudo scripts/gpu/build-mesa.sh
 # Or, on a Debian trixie host that has the packages installed below (as F-Droid's build server
 # does, from its recipe), without a build root or root:
-#   TESSERA_ON_HOST=1 scripts/gpu/build-mesa.sh
+#   PAPYLO_ON_HOST=1 scripts/gpu/build-mesa.sh
 # Env: MESA_VERSION (default below), TRIXIE (the build root, default /opt/trixie).
 set -euo pipefail
 
 MESA_VERSION=${MESA_VERSION:-26.2.4}
 TRIXIE=${TRIXIE:-/opt/trixie}
-PREFIX=/opt/tessera-gpu
+PREFIX=/opt/papylo-gpu
 HERE=$(cd "$(dirname "$0")" && pwd)
 OUT="$HERE/../../build/gpu/assets/gpu"
-ON_HOST=${TESSERA_ON_HOST:-}
+ON_HOST=${PAPYLO_ON_HOST:-}
 # Where the build works: in the build root, or a folder of our own on the host.
 if [ -n "$ON_HOST" ]; then
   mkdir -p "$HERE/../../build/gpu-work"

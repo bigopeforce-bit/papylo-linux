@@ -4,11 +4,11 @@
 package com.daryan.tessera.buddy.files
 
 /**
- * What another Android app handed Tessera, through "Open with" or "Share", to open in Linux.
+ * What another Android app handed PapyloLinux, through "Open with" or "Share", to open in Linux.
  *
  * Any app can send these, so only what's safe to act on for a stranger gets through: nothing runs
  * until the user picks an app, and files only come from content:// URIs of other apps. A file://
- * one, or one of our own providers, would have Tessera read its own private files on the sender's
+ * one, or one of our own providers, would have PapyloLinux read its own private files on the sender's
  * behalf and put them where the sender may reach them.
  */
 sealed interface SharedIn {
@@ -29,7 +29,7 @@ sealed interface SharedIn {
         private const val MAX_NAME = 200
 
         /**
-         * What an intent asks for, or null when it asks for nothing we can do. [own] is Tessera's
+         * What an intent asks for, or null when it asks for nothing we can do. [own] is PapyloLinux's
          * package name: its providers' authorities start with it.
          */
         fun of(action: String?, data: String?, streams: List<String>, text: String?, own: String): SharedIn? {

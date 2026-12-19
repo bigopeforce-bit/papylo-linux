@@ -49,7 +49,7 @@ object FlatpakSkeleton {
      * without them ("Assertion failed: bus"). This runs the app straight, its sandbox off as it
      * is for every PRoot app. Relative to the skeleton.
      */
-    const val ZYPAK_STUB = "run/host/tessera-zypak"
+    const val ZYPAK_STUB = "run/host/papylo-zypak"
     const val ZYPAK_SCRIPT = "#!/bin/sh\nexec \"\$@\"\n"
 
     /** The wrappers [ZYPAK_STUB] goes over, in an app's /app/bin. */
@@ -60,7 +60,7 @@ object FlatpakSkeleton {
      * `zypak-helper host - <program> <args>` (Flathub's IDE wrapper: VSCodium, #18). It drops
      * the mode and the fd list up to "-", and runs the rest.
      */
-    const val ZYPAK_HELPER_STUB = "run/host/tessera-zypak-helper"
+    const val ZYPAK_HELPER_STUB = "run/host/papylo-zypak-helper"
     const val ZYPAK_HELPER = "zypak-helper"
     const val ZYPAK_HELPER_SCRIPT = "#!/bin/sh\nshift\nwhile [ \$# -gt 0 ] && [ \"\$1\" != - ]; do shift; done\n[ \$# -gt 0 ] && shift\nexec \"\$@\"\n"
 
@@ -69,7 +69,7 @@ object FlatpakSkeleton {
      * reads ELECTRON_DISABLE_SANDBOX; Chrome reads no variable, only --no-sandbox, and without a
      * sandbox it can set up (none here: no user namespaces, no setuid helper) it won't start.
      */
-    const val CHROMIUM_STUB = "run/host/tessera-zypak-chromium"
+    const val CHROMIUM_STUB = "run/host/papylo-zypak-chromium"
     const val CHROMIUM_SCRIPT = "#!/bin/sh\np=\$1\nshift\nexec \"\$p\" --no-sandbox \"\$@\"\n"
 
     /** cobalt, the launcher of Flathub's Chromium browsers; with it, /.flatpak-info too ([Flatpak.info]). */

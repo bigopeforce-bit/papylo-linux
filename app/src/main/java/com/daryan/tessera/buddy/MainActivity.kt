@@ -56,12 +56,12 @@ class MainActivity : ComponentActivity() {
             return
         }
         if (intent?.action == ACTION_SHOW_SESSION) {
-            // Tapped on a widget; one that has since closed just leaves Tessera open.
+            // Tapped on a widget; one that has since closed just leaves PapyloLinux open.
             val session = intent.getStringExtra(EXTRA_SESSION_ID)?.let(container.sessions::byId)?.takeIf { it.running } ?: return
             if (session.terminal != null) TerminalActivity.open(this, session.session.id) else container.sessions.showWindow(session.session.id)
             return
         }
-        // Only through "Open in Linux": a plain start of Tessera is never about a file.
+        // Only through "Open in Linux": a plain start of PapyloLinux is never about a file.
         if (intent?.component?.className != OPEN_IN_LINUX) return
         container.sharedRequests.value = SharedIn.of(intent.action, intent.dataString, streams(intent), intent.getStringExtra(Intent.EXTRA_TEXT), packageName)
     }
@@ -74,7 +74,7 @@ class MainActivity : ComponentActivity() {
     }.getOrDefault(emptyList())
 
     companion object {
-        /** The manifest's alias that puts Tessera in Android's "Open with" and "Share" menus. */
+        /** The manifest's alias that puts PapyloLinux in Android's "Open with" and "Share" menus. */
         const val OPEN_IN_LINUX = "com.daryan.tessera.buddy.OpenInLinux"
 
         /** Starts the app named by [EXTRA_APP_ID]; what home screen icons ([HomeShortcuts]) send. */

@@ -180,8 +180,8 @@ internal fun ptraceRefused(output: List<String>): Boolean =
     output.any { "ptrace(TRACEME)" in it && "Operation not permitted" in it }
 
 internal const val PTRACE_REFUSED =
-    "This phone doesn't let Tessera trace its own processes (ptrace), which PRoot mode needs to run anything. " +
-        "Some systems block it per app: on GrapheneOS, turn on Native code debugging for Tessera in its app info " +
+    "This phone doesn't let PapyloLinux trace its own processes (ptrace), which PRoot mode needs to run anything. " +
+        "Some systems block it per app: on GrapheneOS, turn on Native code debugging for PapyloLinux in its app info " +
         "(Android may also have shown a notification that leads there), then try again. With root, chroot mode doesn't need it."
 
 /** A failed install step, with all it printed: the message keeps only the lines that matter. */
@@ -242,7 +242,7 @@ object ChrootSetup {
         P="${'$'}{R%/*}"
         case "${'$'}R" in
           /data/local/*/*) ;;
-          *) echo "Not removing ${'$'}R: it isn't Tessera's folder."; exit 2 ;;
+          *) echo "Not removing ${'$'}R: it isn't PapyloLinux's folder."; exit 2 ;;
         esac
         while read -r id parent dev base point rest; do
           case "${'$'}point" in

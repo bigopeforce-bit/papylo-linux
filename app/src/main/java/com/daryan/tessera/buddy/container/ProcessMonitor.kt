@@ -15,12 +15,12 @@ import java.io.Closeable
 import java.io.File
 import java.io.IOException
 
-/** One process of Tessera's, as the task manager shows it. */
+/** One process of PapyloLinux's, as the task manager shows it. */
 data class GuestProcess(
     val pid: Int,
     val ppid: Int,
     /**
-     * The session it belongs to: the [SESSION_ENV] it inherited, or for Tessera's own processes
+     * The session it belongs to: the [SESSION_ENV] it inherited, or for PapyloLinux's own processes
      * the session they serve. [HELPERS] for what serves none.
      */
     val session: String,
@@ -40,14 +40,14 @@ data class GuestProcess(
     val root get() = uid == 0
 }
 
-/** [GuestProcess.session] of Tessera's own processes that serve no session. */
+/** [GuestProcess.session] of PapyloLinux's own processes that serve no session. */
 const val HELPERS = "tessera"
 
 /**
- * Samples Tessera's processes every [intervalMs]: every process running as the app's uid
+ * Samples PapyloLinux's processes every [intervalMs]: every process running as the app's uid
  * (except the app itself), and, with [su] (chroot mode), those running as root that carry
  * [SESSION_ENV] or [HELPER_ENV], read by a root reader started once rather than asking su
- * again every sample. Nothing Tessera started is left out: orphaned helpers whose parent is
+ * again every sample. Nothing PapyloLinux started is left out: orphaned helpers whose parent is
  * long gone show up too, under [HELPERS].
  */
 class ProcessMonitor(private val su: String?, private val intervalMs: Long = 2000) {
@@ -158,7 +158,7 @@ class ProcessMonitor(private val su: String?, private val intervalMs: Long = 200
 
         companion object {
             /**
-             * One grep over every environ finds Tessera's processes (one may match both markers;
+             * One grep over every environ finds PapyloLinux's processes (one may match both markers;
              * [merge] keeps one line); only those are read further. Fields are split by \037, records by newlines; END closes a sample.
              */
             private val SCRIPT = """
@@ -188,7 +188,7 @@ class ProcessMonitor(private val su: String?, private val intervalMs: Long = 200
             raws.groupBy { it.pid }.values.map { same -> same.firstOrNull { it.session.isNotEmpty() } ?: same.first() }
 
         /**
-         * Gives Tessera's own processes, which carry no [SESSION_ENV], the session they serve:
+         * Gives PapyloLinux's own processes, which carry no [SESSION_ENV], the session they serve:
          * a session's X server by its window tag, PRoot or su by the guest under them. The rest
          * go under [HELPERS].
          */

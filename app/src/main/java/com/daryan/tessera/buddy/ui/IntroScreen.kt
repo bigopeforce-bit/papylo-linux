@@ -60,7 +60,7 @@ private val SLIDES = listOf(
     Slide(
         LauncherIcons.Terminal,
         "Set it up once",
-        "Open Setup and tap Install. Tessera downloads Debian and gets it ready; everything after " +
+        "Open Setup and tap Install. PapyloLinux downloads Debian and gets it ready; everything after " +
             "that happens on its own.",
         listOf(
             "Allow it to lift Android's background limit when asked, so your apps don't get stopped.",
@@ -95,7 +95,7 @@ private val SLIDES = listOf(
         "Linux apps take your wallpaper's colors and follow dark mode, live: flip Android to dark " +
             "and every open Linux app follows within seconds.",
         listOf(
-            "Prefer a Linux theme? Import one in Settings → Appearance, and Linux apps and Tessera itself both wear it, colors and corners.",
+            "Prefer a Linux theme? Import one in Settings → Appearance, and Linux apps and PapyloLinux itself both wear it, colors and corners.",
             "A white, rounded pointer in every app.",
             "An app looks wrong themed? Hold its icon, Look and graphics, and leave it out.",
         ),
@@ -103,7 +103,7 @@ private val SLIDES = listOf(
     Slide(
         LauncherIcons.Monitor,
         "Real GPU acceleration",
-        "On Snapdragon phones Tessera brings its own graphics driver, so apps get OpenGL and " +
+        "On Snapdragon phones PapyloLinux brings its own graphics driver, so apps get OpenGL and " +
             "Vulkan with no setup.",
         listOf(
             "If something draws wrong, hold the app's icon and open Look and graphics.",
@@ -115,7 +115,7 @@ private val SLIDES = listOf(
         "Every app in its own sandbox",
         "An app only gets what you grant it: certain folders, the network, sound, a display, " +
             "devices. Change any of it from the app's page.",
-        listOf("Tessera tells you honestly which permissions it can enforce and which are best-effort."),
+        listOf("PapyloLinux tells you honestly which permissions it can enforce and which are best-effort."),
     ),
     Slide(
         LauncherIcons.Folder,
@@ -130,12 +130,12 @@ private val SLIDES = listOf(
     Slide(
         LauncherIcons.Spark,
         "If something goes wrong",
-        "Running desktop Linux on a phone is not always tidy, so Tessera comes with a way to get " +
+        "Running desktop Linux on a phone is not always tidy, so PapyloLinux comes with a way to get " +
             "help that knows how it works.",
         listOf(
             "Open the Claude Code shortcut and sign in with your own Anthropic account. It " +
                 "installs itself the first time.",
-            "It is given Tessera's architecture and its known problems, and it reads the logs of " +
+            "It is given PapyloLinux's architecture and its known problems, and it reads the logs of " +
                 "apps that just failed, so it can usually name the fix.",
             "No account, or you'd rather use something else? Setup → Copy diagnostics puts the " +
                 "same notes and logs on your clipboard, ready to paste into any AI.",
@@ -146,7 +146,7 @@ private val SLIDES = listOf(
 )
 
 /**
- * The first-run introduction: what Tessera is, what it can do, and where to turn when an app
+ * The first-run introduction: what PapyloLinux is, what it can do, and where to turn when an app
  * misbehaves. Shown once, and openable again from Setup.
  */
 @Composable

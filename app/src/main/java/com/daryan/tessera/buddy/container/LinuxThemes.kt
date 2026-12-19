@@ -15,7 +15,7 @@ import java.io.InputStream
 import java.util.zip.GZIPInputStream
 import java.util.zip.ZipInputStream
 
-/** A GTK theme's main colors, as 0xRRGGBB; the ones Tessera's own interface is drawn with. */
+/** A GTK theme's main colors, as 0xRRGGBB; the ones PapyloLinux's own interface is drawn with. */
 @Serializable
 data class ThemeColors(
     val background: Int,
@@ -27,7 +27,7 @@ data class ThemeColors(
     val headerbar: Int,
 )
 
-/** A Linux theme the user imported: one GTK theme folder, with what Tessera read from it. */
+/** A Linux theme the user imported: one GTK theme folder, with what PapyloLinux read from it. */
 @Serializable
 data class LinuxTheme(
     /** Its folder name, which is also the name GTK knows it by (e.g. Orchis-Dark). */
@@ -47,7 +47,7 @@ data class LinuxTheme(
  * gnome-look or GitHub, in a .tar.xz, .tar.gz, .tar or .zip. Each theme folder in the archive (one
  * with gtk-3.0/gtk.css) becomes a [LinuxTheme]; variants of one family (Name, Name-Dark) pair up
  * so light and dark mode can each have theirs ([pick]). Linux apps get the theme itself
- * ([ThemeFiles]); Tessera's own interface is colored and shaped from what was read from it.
+ * ([ThemeFiles]); PapyloLinux's own interface is colored and shaped from what was read from it.
  */
 class LinuxThemes(private val dir: File) {
     private val _themes = MutableStateFlow(load())
@@ -64,7 +64,7 @@ class LinuxThemes(private val dir: File) {
 
     /**
      * Imports the themes in an archive. Returns what was imported; throws when the file isn't an
-     * archive Tessera reads or holds no GTK theme. Blocks; call off the main thread.
+     * archive PapyloLinux reads or holds no GTK theme. Blocks; call off the main thread.
      */
     fun import(input: InputStream): List<LinuxTheme> {
         val work = File(dir, ".import").apply { deleteRecursively(); mkdirs() }
@@ -140,13 +140,13 @@ class LinuxThemes(private val dir: File) {
     }
 
     private companion object {
-        const val META = ".tessera-theme.json"
+        const val META = ".papylo-theme.json"
         val json = Json { ignoreUnknownKeys = true }
     }
 }
 
 /**
- * Reads what Tessera needs from a GTK theme folder: its colors (the named colors GTK 3 themes
+ * Reads what PapyloLinux needs from a GTK theme folder: its colors (the named colors GTK 3 themes
  * define for apps, libadwaita's or the older theme_* ones), whether it's dark, and its buttons'
  * corner radius. The stylesheet's local @imports are followed.
  */
@@ -180,7 +180,7 @@ object GtkThemeReader {
     private val IMPORT = Regex("""@import\s+url\(\s*["']?([^"')]+)["']?\s*\)\s*;""")
     private val DEFINE = Regex("""@define-color\s+([\w-]+)\s+([^;]+);""")
 
-    /** The theme's main colors, or null when it defines none Tessera recognizes. */
+    /** The theme's main colors, or null when it defines none PapyloLinux recognizes. */
     internal fun colors(css: String): ThemeColors? {
         val defined = DEFINE.findAll(css).associate { it.groupValues[1] to it.groupValues[2].trim() }
         val resolved = HashMap<String, Int?>()

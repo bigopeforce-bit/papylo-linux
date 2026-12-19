@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Builds the guest half of the USB bridge for PRoot mode, for Debian trixie arm64:
-#  - tessera-usb.so (scripts/usb/tessera-usb.c), preloaded into bridged apps: opening a granted
+#  - papylo-usb.so (scripts/usb/papylo-usb.c), preloaded into bridged apps: opening a granted
 #    /dev/bus/usb path returns the device the launcher opened through Android's USB permission.
 #  - libusb without udev, with scripts/usb/patches: under the bridge it finds devices in
 #    /dev/bus/usb and skips sysfs and hotplug, which Android keeps apps out of. Bridged apps
@@ -12,23 +12,23 @@
 # Cross-compiles inside a Debian trixie root (the same one as scripts/gpu/build-mesa.sh) and
 # packs the result as build/usb/assets/usb/usb-bridge.tgz (bundled into the APK by
 # app/build.gradle.kts; builds without it have no USB bridge), unpacked into a container's
-# /opt/tessera-usb.
+# /opt/papylo-usb.
 #
 # Needs a Linux host (WSL is fine) and root, for the build root:
 #   sudo scripts/usb/build-usb.sh
 # Or, on a Debian trixie host with crossbuild-essential-arm64 installed (as F-Droid's build
 # server has, from its recipe), without a build root or root:
-#   TESSERA_ON_HOST=1 scripts/usb/build-usb.sh
+#   PAPYLO_ON_HOST=1 scripts/usb/build-usb.sh
 # Env: TRIXIE (the build root, default /opt/trixie).
 set -euo pipefail
 
 LIBUSB_VERSION=1.0.29
 LIBUSB_SHA256=5977fc950f8d1395ccea9bd48c06b3f808fd3c2c961b44b0c2e6e29fc3a70a85
 TRIXIE=${TRIXIE:-/opt/trixie}
-PREFIX=/opt/tessera-usb
+PREFIX=/opt/papylo-usb
 HERE=$(cd "$(dirname "$0")" && pwd)
 OUT="$HERE/../../build/usb/assets/usb"
-ON_HOST=${TESSERA_ON_HOST:-}
+ON_HOST=${PAPYLO_ON_HOST:-}
 # Where the build works: in the build root, or a folder of our own on the host.
 if [ -n "$ON_HOST" ]; then
   mkdir -p "$HERE/../../build/usb-work"
@@ -66,11 +66,11 @@ for p in \$WORK/usb/patches/*.patch; do patch -p1 < "\$p"; done
 make -j"\$(nproc)" >/dev/null
 rm -rf \$WORK/stage && make install DESTDIR=\$WORK/stage >/dev/null
 
-aarch64-linux-gnu-gcc -O2 -shared -fPIC -U_FORTIFY_SOURCE -o \$WORK/stage$PREFIX/lib/tessera-usb.so \$WORK/usb/tessera-usb.c -ldl
+aarch64-linux-gnu-gcc -O2 -shared -fPIC -U_FORTIFY_SOURCE -o \$WORK/stage$PREFIX/lib/papylo-usb.so \$WORK/usb/papylo-usb.c -ldl
 aarch64-linux-gnu-strip --strip-unneeded \$WORK/stage$PREFIX/lib/*.so*
 EOF
 mkdir -p "$WORK"
-rm -rf "$WORK/usb" && mkdir -p "$WORK/usb" && cp -r "$HERE/patches" "$HERE/tessera-usb.c" "$WORK/usb/"
+rm -rf "$WORK/usb" && mkdir -p "$WORK/usb" && cp -r "$HERE/patches" "$HERE/papylo-usb.c" "$WORK/usb/"
 if [ -n "$ON_HOST" ]; then
   bash "$SCRIPT" "$WORK"
 else

@@ -18,7 +18,7 @@ import java.util.zip.GZIPInputStream
  * file in [guestDir] says which version is unpacked there, so each is unpacked once per update.
  */
 class OptBundle(
-    /** Where it lives inside the container, such as /opt/tessera-gpu. */
+    /** Where it lives inside the container, such as /opt/papylo-gpu. */
     val guestDir: String,
     /** The archive, under the APK's assets. */
     private val asset: String,

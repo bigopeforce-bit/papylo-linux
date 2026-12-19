@@ -4,7 +4,7 @@
 // The guest half of the USB bridge for PRoot mode, loaded into every process of an app through
 // LD_PRELOAD. Android doesn't let apps open /dev/bus/usb nodes; the launcher instead opens each
 // device the app was granted through Android's USB permission and hands the open files down
-// (inherited fds, listed in TESSERA_USB_FDS as "/dev/bus/usb/001/002=7;..."). Opening one of those
+// (inherited fds, listed in PAPYLO_USB_FDS as "/dev/bus/usb/001/002=7;..."). Opening one of those
 // paths here returns a copy of its fd, so libusb, and programs that walk usbfs themselves, work
 // unchanged. The launcher also puts empty files at those paths so directory scans find them.
 
@@ -23,7 +23,7 @@ static struct { char path[32]; int fd; } devices[MAX_DEVICES];
 static int device_count;
 
 __attribute__((constructor)) static void load(void) {
-    const char *list = getenv("TESSERA_USB_FDS");
+    const char *list = getenv("PAPYLO_USB_FDS");
     while (list && *list && device_count < MAX_DEVICES) {
         const char *end = strchr(list, ';');
         size_t len = end ? (size_t) (end - list) : strlen(list);

@@ -76,7 +76,7 @@ static void throw_io(JNIEnv *env, const char *what) {
 }
 
 JNIEXPORT jint JNICALL
-Java_com_daryan_tessera_container_Pty_spawn(JNIEnv *env, jclass clazz, jstring jpath,
+Java_com_daryan_tessera_buddy_container_Pty_spawn(JNIEnv *env, jclass clazz, jstring jpath,
                                                  jobjectArray jargv, jobjectArray jenvp,
                                                  jstring jcwd, jint rows, jint cols,
                                                  jintArray jpid, jintArray jkeep) {
@@ -151,7 +151,7 @@ Java_com_daryan_tessera_container_Pty_spawn(JNIEnv *env, jclass clazz, jstring j
 }
 
 JNIEXPORT void JNICALL
-Java_com_daryan_tessera_container_Pty_setWindowSize(JNIEnv *env, jclass clazz, jint fd,
+Java_com_daryan_tessera_buddy_container_Pty_setWindowSize(JNIEnv *env, jclass clazz, jint fd,
                                                          jint rows, jint cols) {
     (void)env; (void)clazz;
     struct winsize ws = {.ws_row = (unsigned short)rows, .ws_col = (unsigned short)cols};
@@ -160,7 +160,7 @@ Java_com_daryan_tessera_container_Pty_setWindowSize(JNIEnv *env, jclass clazz, j
 
 // Blocks until the process exits. Returns the exit code, or -signal if it was killed.
 JNIEXPORT jint JNICALL
-Java_com_daryan_tessera_container_Pty_waitFor(JNIEnv *env, jclass clazz, jint pid) {
+Java_com_daryan_tessera_buddy_container_Pty_waitFor(JNIEnv *env, jclass clazz, jint pid) {
     (void)env; (void)clazz;
     int status;
     while (waitpid(pid, &status, 0) < 0) {
@@ -172,18 +172,18 @@ Java_com_daryan_tessera_container_Pty_waitFor(JNIEnv *env, jclass clazz, jint pi
 }
 
 JNIEXPORT void JNICALL
-Java_com_daryan_tessera_container_Pty_close(JNIEnv *env, jclass clazz, jint fd) {
+Java_com_daryan_tessera_buddy_container_Pty_close(JNIEnv *env, jclass clazz, jint fd) {
     (void)env; (void)clazz;
     close(fd);
 }
 
 /*
  * fcntl(2) with an int argument. android.system.Os.fcntlInt is a hidden API on Android 10 and
- * older for apps targeting API 27+ (Tessera targets 28), so it fails there; this doesn't.
+ * older for apps targeting API 27+ (papylo-linux targets 28), so it fails there; this doesn't.
  * Returns fcntl's result, or -errno.
  */
 JNIEXPORT jint JNICALL
-Java_com_daryan_tessera_container_Pty_fcntlInt(JNIEnv *env, jclass clazz, jint fd, jint cmd, jint arg) {
+Java_com_daryan_tessera_buddy_container_Pty_fcntlInt(JNIEnv *env, jclass clazz, jint fd, jint cmd, jint arg) {
     (void)env; (void)clazz;
     int r = fcntl(fd, cmd, arg);
     return r < 0 ? -errno : r;

@@ -48,7 +48,7 @@ data class CatalogSource(val key: String, val mirror: String, val suite: String,
          * The catalog for [release] on [arch] (Debian's name). Ubuntu publishes amd64 and i386 on
          * its archive and the rest on ports. A Debian derivative with no catalog of its own (Kali
          * has none) gets Debian testing's, which rolling derivatives follow; packages it lacks fail
-         * to install with apt's own words. No release: Debian 13, what Tessera installs.
+         * to install with apt's own words. No release: Debian 13, what PapyloLinux installs.
          */
         fun forRelease(release: GuestRelease?, arch: String): CatalogSource {
             val ubuntu = release?.ubuntuCodename ?: release?.codename?.takeIf { release.isUbuntu }

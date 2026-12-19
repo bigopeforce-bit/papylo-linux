@@ -155,13 +155,13 @@ fun SetupScreen(
                 body = when {
                     installed && chroot -> "${distro.label} is in place at /data/local/linux/debian."
                     installed -> "${distro.label} is installed."
-                    // A reinstalled Tessera is a new app to Magisk, and a frozen Magisk app (HyperOS
+                    // A reinstalled PapyloLinux is a new app to Magisk, and a frozen Magisk app (HyperOS
                     // freezes it in the background) shows no prompt: the request just times out.
                     // KernelSU and its forks never prompt: an app not in their list is refused.
                     chroot && status.chrootRootfs == null ->
                         "Root access wasn't granted, so /data/local/linux/debian couldn't be checked. " +
-                            "Magisk: allow Tessera when it asks; no prompt? Open Magisk first. " +
-                            "KernelSU, SukiSU or APatch: turn Tessera on in its Superuser list. Then ask again."
+                            "Magisk: allow PapyloLinux when it asks; no prompt? Open Magisk first. " +
+                            "KernelSU, SukiSU or APatch: turn PapyloLinux on in its Superuser list. Then ask again."
                     install is InstallState.Failed -> "Install failed: ${install.message}"
                     install.running -> "Installing ${distro.label}. You can leave the app; it keeps going."
                     chroot -> "Chroot mode has no ${distro.label} yet. It's installed as root at /data/local/linux/debian, about ${distro.downloadMb} MB to download."
@@ -204,7 +204,7 @@ fun SetupScreen(
                 state = if (diagnosticsEnabled) ItemState.Done else ItemState.Warn,
                 title = "Help and diagnostics",
                 body = if (diagnosticsEnabled) {
-                    "Tessera keeps notes on how it works, and what the last few apps printed as " +
+                    "PapyloLinux keeps notes on how it works, and what the last few apps printed as " +
                         "they closed. The Claude Code shortcut reads both, so it can tell you why " +
                         "an app won't start."
                 } else {
@@ -266,11 +266,11 @@ private fun BackupItem(
         title = "Back up and restore",
         body = when {
             progress != null -> (if (progress.restoring) "Restoring" else "Backing up") +
-                " · ${android.text.format.Formatter.formatShortFileSize(context, progress.bytes)} so far. Keep Tessera open."
+                " · ${android.text.format.Formatter.formatShortFileSize(context, progress.bytes)} so far. Keep PapyloLinux open."
             chroot -> "Saves chroot mode's whole Linux system, apps and home folder included, as one file. " +
                 "Restoring needs the system removed first, and as much free space again as the backup."
             else -> "Saves the whole Linux system, apps and home folder included, as one file to keep off the phone. " +
-                "Restore it after reinstalling Tessera, instead of downloading everything again."
+                "Restore it after reinstalling PapyloLinux, instead of downloading everything again."
         },
     ) {
         if (progress != null) {
@@ -297,7 +297,7 @@ private fun BackupItem(
 }
 
 /**
- * Deletes chroot mode's system, which uninstalling Tessera leaves behind: it's outside the app's
+ * Deletes chroot mode's system, which uninstalling PapyloLinux leaves behind: it's outside the app's
  * storage, where Android doesn't look. Says what goes, as there's no getting it back.
  */
 @Composable
@@ -323,7 +323,7 @@ private fun RemoveLinux(removing: Boolean, onRemove: (restoreLimit: Boolean) -> 
                         "Linux apps open in chroot mode will close. Your phone's own storage isn't touched.",
                 )
                 Text(
-                    "To remove Tessera completely, uninstall it as usual afterwards.",
+                    "To remove PapyloLinux completely, uninstall it as usual afterwards.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -356,7 +356,7 @@ class DroidspacesActions(
     val start: () -> Unit,
     val stop: () -> Unit,
     val prepare: () -> Unit,
-    /** Installs what Tessera's launch script needs (util-linux) in the running container. */
+    /** Installs what PapyloLinux's launch script needs (util-linux) in the running container. */
     val installTools: () -> Unit,
 )
 
@@ -401,12 +401,12 @@ private fun DroidspacesContainerItem(status: HostStatus, actions: DroidspacesAct
         title = "Container",
         body = when {
             containers.isEmpty() -> "Droidspaces has no containers yet. Make a Debian or Ubuntu one in the Droidspaces app, then check again."
-            picked == null -> "Pick the container Tessera runs apps in."
-            !picked.supported -> "${picked.name} is ${picked.release?.label}. Tessera installs and runs apps with apt and " +
+            picked == null -> "Pick the container PapyloLinux runs apps in."
+            !picked.supported -> "${picked.name} is ${picked.release?.label}. PapyloLinux installs and runs apps with apt and " +
                 "Debian's packages, so it can only use Debian and Ubuntu containers (and their derivatives) for now."
-            !picked.bridged -> "${picked.name} needs a one-time setup before Tessera can use it."
+            !picked.bridged -> "${picked.name} needs a one-time setup before PapyloLinux can use it."
             !picked.running -> "${picked.name} is stopped."
-            !picked.missingTools.isNullOrEmpty() -> "${picked.name} lacks ${picked.missingTools.joinToString()}, which Tessera " +
+            !picked.missingTools.isNullOrEmpty() -> "${picked.name} lacks ${picked.missingTools.joinToString()}, which PapyloLinux " +
                 "needs to start apps in their own namespaces and as their own user."
             else -> "${picked.name} is running. Apps open inside it, and the Apps tab lists what it has."
         },
@@ -447,9 +447,9 @@ private fun DroidspacesContainerItem(status: HostStatus, actions: DroidspacesAct
             } else if (picked != null) {
                 Spacer(Modifier.height(8.dp))
                 when {
-                    // Nothing to set up in a system Tessera can't install into.
+                    // Nothing to set up in a system PapyloLinux can't install into.
                     !picked.supported -> {}
-                    !picked.bridged -> Button(onClick = { confirm = true }) { Text("Set up for Tessera") }
+                    !picked.bridged -> Button(onClick = { confirm = true }) { Text("Set up for PapyloLinux") }
                     !picked.running -> Button(onClick = actions.start) { Text("Start") }
                     !picked.missingTools.isNullOrEmpty() -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = actions.installTools) { Text("Install util-linux") }
@@ -461,7 +461,7 @@ private fun DroidspacesContainerItem(status: HostStatus, actions: DroidspacesAct
                     "Phone storage isn't in this container, so apps won't see Android folders. Turn on Android storage for it in Droidspaces."
                         .takeIf { !picked.config.androidStorage },
                     "This container has no network, so apps in it won't either.".takeIf { picked.config.netMode == "none" },
-                    "Tessera installs apps with apt: use a Debian or Ubuntu container."
+                    "PapyloLinux installs apps with apt: use a Debian or Ubuntu container."
                         .takeIf { picked.release == null },
                 )
                 hints.forEach {
@@ -477,13 +477,13 @@ private fun DroidspacesContainerItem(status: HostStatus, actions: DroidspacesAct
             title = { Text("Set up ${picked.name}?") },
             text = {
                 Text(
-                    "Tessera adds two folders to this container's settings in Droidspaces, so it can start apps inside it; " +
+                    "PapyloLinux adds two folders to this container's settings in Droidspaces, so it can start apps inside it; " +
                         "a copy of the original settings is kept. " +
                         (if (picked.running) "The container restarts now, which ends everything running in it. " else "") +
-                        "Tessera then installs graphics and app libraries in it with apt, and its GPU driver and theme files " +
-                        "in /opt/tessera-gpu and /opt/tessera-theme.\n\n" +
-                        "Apps run as Tessera's own user, so the container's \"user\" account takes Tessera's uid and " +
-                        "/home/user is handed over to it. Best on a container made for Tessera, not one you work in.\n\n" +
+                        "PapyloLinux then installs graphics and app libraries in it with apt, and its GPU driver and theme files " +
+                        "in /opt/papylo-gpu and /opt/papylo-theme.\n\n" +
+                        "Apps run as PapyloLinux's own user, so the container's \"user\" account takes PapyloLinux's uid and " +
+                        "/home/user is handed over to it. Best on a container made for PapyloLinux, not one you work in.\n\n" +
                         DROIDSPACES_WARNING,
                 )
             },

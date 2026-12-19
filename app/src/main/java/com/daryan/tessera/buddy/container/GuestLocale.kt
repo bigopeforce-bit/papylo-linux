@@ -12,9 +12,9 @@ import java.util.TimeZone
  */
 internal object GuestLocale {
     /** Read by the GUI wrapper, which picks what the guest can use (see [ContainerBackend]). */
-    const val TZ_POSIX = "TESSERA_TZ_POSIX"
-    const val LANG = "TESSERA_LANG"
-    const val LANGUAGE = "TESSERA_LANGUAGE"
+    const val TZ_POSIX = "PAPYLO_TZ_POSIX"
+    const val LANG = "PAPYLO_LANG"
+    const val LANGUAGE = "PAPYLO_LANGUAGE"
 
     fun env(tz: TimeZone = TimeZone.getDefault(), locale: Locale = Locale.getDefault(), now: Long = System.currentTimeMillis()) = buildMap {
         // The tz database name ("Europe/Berlin"): what ICU (Firefox, Chromium) and Java want,

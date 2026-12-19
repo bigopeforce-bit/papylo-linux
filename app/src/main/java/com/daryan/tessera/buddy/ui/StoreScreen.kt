@@ -285,7 +285,7 @@ private fun FlathubSetup(job: QueueJob?, onSetUp: () -> Unit) {
             listOf(
                 "Only apps built for this phone's processor (arm64) are listed.",
                 "Apps share runtimes; the first app on a runtime downloads it too, often 0.5 to 2 GB.",
-                "Tessera starts the apps itself, with the permissions you give them here, instead of Flatpak's sandbox, which Android can't run.",
+                "PapyloLinux starts the apps itself, with the permissions you give them here, instead of Flatpak's sandbox, which Android can't run.",
             ).forEach { line ->
                 Row(Modifier.padding(vertical = 3.dp)) {
                     Text("•", color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(end = 8.dp))

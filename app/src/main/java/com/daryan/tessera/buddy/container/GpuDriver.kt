@@ -16,7 +16,7 @@ import java.io.File
  * are pointed at it through their environment ([ENV]), so turning it off is just not doing that.
  */
 object GpuDriver {
-    const val GUEST_DIR = "/opt/tessera-gpu"
+    const val GUEST_DIR = "/opt/papylo-gpu"
     /** Adreno's GPU device; world-readable and writable, so apps need no group for it. */
     const val KGSL = "/dev/kgsl-3d0"
     private const val TAG = "GpuDriver"

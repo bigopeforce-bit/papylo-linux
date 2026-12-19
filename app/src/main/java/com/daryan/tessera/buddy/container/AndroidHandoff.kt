@@ -14,7 +14,7 @@ import java.io.File
 
 /**
  * Linux to Android (#17): a link or a file a Linux app opens goes to Android's own "Open with",
- * which lists the phone's apps and, through Tessera's "Open in Linux", the Linux ones too.
+ * which lists the phone's apps and, through PapyloLinux's "Open in Linux", the Linux ones too.
  *
  * Inside, every windowed session finds [GUEST_DIR] in its X11 directory: a program, [OPENER],
  * that writes what it's given to [REPORT_NAME], and a desktop file that makes it an app like any
@@ -24,7 +24,7 @@ import java.io.File
  */
 object AndroidHandoff {
     /** In the session's X11 directory, which the app's root and a Flathub app's both see. */
-    const val DIR_NAME = "tessera-open"
+    const val DIR_NAME = "papylo-open"
     const val GUEST_DIR = "/tmp/.X11-unix/$DIR_NAME"
     const val OPENER = "$GUEST_DIR/open"
     /** First in a session's XDG_DATA_DIRS. */
@@ -135,7 +135,7 @@ object AndroidHandoff {
     }
 
     /**
-     * Where the file an app calls [path] is for Tessera itself: a shared Android folder by its
+     * Where the file an app calls [path] is for PapyloLinux itself: a shared Android folder by its
      * own place ([grants], mount point to Android path), the session's /tmp in [sessionTmp], the
      * rest inside [rootfs] (PRoot's, which the app can read; null in the root engines).
      */
@@ -181,7 +181,7 @@ class AndroidOpener(private val context: Context, private val paths: ContainerPa
             is AndroidHandoff.Request.Address -> Intent(Intent.ACTION_VIEW, Uri.parse(request.uri))
             is AndroidHandoff.Request.Path -> fileIntent(running, request.path, su)
         }
-        if (view == null) return tell("Couldn't hand that file to Android; open it from Tessera's Files tab")
+        if (view == null) return tell("Couldn't hand that file to Android; open it from PapyloLinux's Files tab")
         val chooser = Intent.createChooser(view, "Open with").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         android.os.Handler(android.os.Looper.getMainLooper()).post {
             runCatching { context.startActivity(chooser) }.onFailure {

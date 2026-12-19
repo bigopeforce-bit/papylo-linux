@@ -49,14 +49,14 @@ data class QueueJob(
     val flatpakApp: String? = null,
     /**
      * Of [packages], those skipped rather than failed when the system's lists don't have them:
-     * Tessera's own helpers and libraries, whose names are Debian 13's and which another release
+     * PapyloLinux's own helpers and libraries, whose names are Debian 13's and which another release
      * or a derivative may lack. A package may also be "a|b": the first of them the lists have.
      */
     val optional: Set<String> = emptySet(),
     /**
      * When the system's own sources have no package for some of [packages], add Debian 13's
      * ([FALLBACK_SOURCE]) at a low priority first, so those come from it: for derivatives that
-     * dropped what Tessera needs (Kali, following Debian testing, has no libfuse2t64).
+     * dropped what PapyloLinux needs (Kali, following Debian testing, has no libfuse2t64).
      */
     val fallback: Boolean = false,
 ) {
@@ -276,8 +276,8 @@ class InstallQueue(private val scope: CoroutineScope, private val paths: Contain
         }
 
         /** Where [QueueJob.fallback] puts Debian 13's sources, and its pin. */
-        const val FALLBACK_SOURCE = "/etc/apt/sources.list.d/tessera-debian.sources"
-        const val FALLBACK_PIN = "/etc/apt/preferences.d/tessera-debian"
+        const val FALLBACK_SOURCE = "/etc/apt/sources.list.d/papylo-debian.sources"
+        const val FALLBACK_PIN = "/etc/apt/preferences.d/papylo-debian"
         private const val DEBIAN_KEYRING = "/usr/share/keyrings/debian-archive-keyring.gpg"
 
         private val FALLBACK_SOURCES = """
@@ -293,7 +293,7 @@ class InstallQueue(private val scope: CoroutineScope, private val paths: Contain
          * what's installed is never "upgraded" to Debian's.
          */
         private val FALLBACK_PREFERENCES = """
-            Explanation: Tessera: Debian 13 only for what this system has no package for
+            Explanation: PapyloLinux: Debian 13 only for what this system has no package for
             Package: *
             Pin: origin deb.debian.org
             Pin-Priority: 50

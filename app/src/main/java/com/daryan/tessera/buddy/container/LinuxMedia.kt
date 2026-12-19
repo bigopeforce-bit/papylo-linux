@@ -95,7 +95,7 @@ class LinuxMediaControls(private val context: Context, private val command: (ses
         if (!media.active) return@post release(id)
         runCatching {
             val session = sessions.getOrPut(id) {
-                MediaSession(context, "Tessera $id").apply {
+                MediaSession(context, "PapyloLinux $id").apply {
                     setCallback(object : MediaSession.Callback() {
                         override fun onPlay() = command(id, "play")
                         override fun onPause() = command(id, "pause")

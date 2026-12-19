@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Tessera</string>
+    <string name="app_name">papylo-linux launcher</string>
     <!-- What Recents calls a Linux window or terminal where the launcher shows the activity's
          label rather than the task's own "<app> (Linux)" (the Pixel Launcher). -->
     <string name="linux_window_label">Linux app</string>
@@ -11,5 +11,5 @@
     <string name="widget_stats_label">Phone and Linux</string>
     <string name="widget_stats_description">Memory, storage and running Linux apps</string>
     <string name="widget_command_label">Quick command</string>
-    <string name="widget_command_description">Run one of your Tessera shortcuts</string>
+    <string name="widget_command_description">Run one of your papylo-linux shortcuts</string>
 </resources>

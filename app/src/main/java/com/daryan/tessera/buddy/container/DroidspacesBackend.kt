@@ -7,14 +7,14 @@ import android.util.Base64
 
 /**
  * Root backend for a container of Droidspaces (https://github.com/ravindu644/Droidspaces-OSS):
- * a whole system with its own init, which the user made and runs beside Tessera. An app is
+ * a whole system with its own init, which the user made and runs beside PapyloLinux. An app is
  * started inside the running container with `droidspaces run`, around assets/droidspaces/enter.sh,
  * which gives it a private mount namespace (and network namespace when network is not granted),
  * the way [ChrootBackend] does on the phone's side, and drops it to an unprivileged uid. So the
  * kernel enforces the manifest, except devices: the app sees the container's whole /dev. Less
  * secure than chroot all the same, since the rest of the container isn't confined (docs/DROIDSPACES.md).
  *
- * The container is its own mount namespace, so it sees only what Droidspaces put in it. Tessera's
+ * The container is its own mount namespace, so it sees only what Droidspaces put in it. PapyloLinux's
  * session folders and the script are bound into it at its boot ([Droidspaces.bridgeBinds]); the
  * settings of each launch go to the script as small, separate arguments, so no environment has
  * to survive `droidspaces run`. Not as a file in the session's folder: apps run as the uid that

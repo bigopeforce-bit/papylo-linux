@@ -231,7 +231,7 @@ private fun BluetoothConnect(pc: PcInput, onMakeVisible: () -> Unit, modifier: M
                 Text("A new PC", style = MaterialTheme.typography.titleSmall, color = colors.onSecondaryContainer)
                 Text(
                     "Make the phone visible, then add a Bluetooth device on the PC and pick this phone. If the PC " +
-                        "paired with this phone before Tessera was set up, remove it there first and pair again.",
+                        "paired with this phone before PapyloLinux was set up, remove it there first and pair again.",
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSecondaryContainer,
                 )

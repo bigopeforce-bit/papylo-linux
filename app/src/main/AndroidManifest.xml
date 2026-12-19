@@ -20,7 +20,7 @@
     </queries>
 
     <!-- Being a Bluetooth mouse and keyboard for a PC (the trackpad). No maxSdkVersion on the
-         old pair: Tessera targets API 28 on purpose (see the README), and Android keeps asking a
+         old pair: papylo-linux targets API 28 on purpose (see the README), and Android keeps asking a
          legacy-target app for BLUETOOTH however new the phone is. Capping them at 30 left the app
          with no Bluetooth permission at all, and getProfileProxy threw. BLUETOOTH_CONNECT is here
          for the day the target level rises; it is ignored until then. -->
@@ -41,7 +41,7 @@
         android:roundIcon="@drawable/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Tessera"
+        android:theme="@style/Theme.PapyloLinux"
         tools:replace="android:name,android:allowBackup">
 
         <!-- The home screen and app launcher. Also registered as HOME so it can be the phone's
@@ -100,7 +100,7 @@
             android:name=".ContainerService"
             android:exported="false" />
 
-        <!-- Tessera in Android's "Open with" and "Share" menus, under a name that says what it
+        <!-- papylo-linux in Android's "Open with" and "Share" menus, under a name that says what it
              does there. MainActivity tells these apart by this component (SharedIn). -->
         <activity-alias
             android:name=".OpenInLinux"

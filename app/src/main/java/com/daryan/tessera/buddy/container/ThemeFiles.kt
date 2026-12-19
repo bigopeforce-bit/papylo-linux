@@ -8,7 +8,7 @@ import java.io.File
 /**
  * A GUI session's theme, written by the launcher into the session's X11 directory (the guest's
  * /tmp/.X11-unix in both engines, so no su is needed) and followed live by [THEME_DAEMON]:
- * - a GTK theme per palette, `Tessera-<generation>`: adw-gtk3 from the theme pack ([ThemePack])
+ * - a GTK theme per palette, `PapyloLinux-<generation>`: adw-gtk3 from the theme pack ([ThemePack])
  *   recolored with the [Palette] for GTK 3, the same colors as libadwaita's named colors for
  *   GTK 4. Each change of palette gets a new name, since GTK only reloads a theme whose name
  *   changes;
@@ -19,7 +19,7 @@ import java.io.File
  */
 object ThemeFiles {
     /** The directory, as the guest sees it; on the host, see [ContainerPaths.sessionTheme]. */
-    const val GUEST_DIR = "/tmp/.X11-unix/tessera-theme"
+    const val GUEST_DIR = "/tmp/.X11-unix/papylo-theme"
     const val PORTAL_FILE = "portal"
     const val XSETTINGS_FILE = "xsettingsd.conf"
 
@@ -29,11 +29,11 @@ object ThemeFiles {
      * pointer modes (Touchpad, Touchscreen mouse) seldom come that close, so nothing opened.
      */
     const val DOUBLE_CLICK_DISTANCE = 24
-    private const val THEME_PREFIX = "Tessera-"
+    private const val THEME_PREFIX = "PapyloLinux-"
 
     /** What a themed session's environment gets on top of the usual. */
     val ENV = mapOf(
-        "TESSERA_THEME" to GUEST_DIR,
+        "PAPYLO_THEME" to GUEST_DIR,
         // Where GTK looks for themes by name; Debian's own dirs after ours.
         "XDG_DATA_DIRS" to "$GUEST_DIR/share:/usr/local/share:/usr/share",
     )
@@ -171,8 +171,8 @@ object ThemeFiles {
  * which Debian doesn't package.
  */
 object ThemePack {
-    const val GUEST_DIR = "/opt/tessera-theme"
-    val bundle = OptBundle(GUEST_DIR, "theme/tessera-theme.tgz", "theme/VERSION", "ThemePack")
+    const val GUEST_DIR = "/opt/papylo-theme"
+    val bundle = OptBundle(GUEST_DIR, "theme/papylo-theme.tgz", "theme/VERSION", "ThemePack")
 
     /** A white pointer with rounded corners, in X screen pixels. */
     const val CURSOR = "Bibata-Modern-Ice"

@@ -3,33 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tessera: run Linux desktop apps on Android</title>
-<meta name="description" content="Tessera runs Linux desktop apps on Android as real Android apps: Debian and 2,800+ Flathub apps without root, GPU acceleration (OpenGL 4.6, Vulkan), Material You theming, a Recents card per window, live scaling and a full desktop mode. Free and open source.">
+<title>papylo-linux: run Linux desktop apps on Android</title>
+<meta name="description" content="papylo-linux runs Linux desktop apps on Android as real Android apps: Debian and 2,800+ Flathub apps without root, GPU acceleration (OpenGL 4.6, Vulkan), Material You theming, a Recents card per window, live scaling and a full desktop mode. Free and open source.">
 <meta name="keywords" content="Linux on Android, run Linux apps on Android, Flathub on Android, Flatpak without bubblewrap, Debian on Android, Termux X11, PRoot, chroot, Linux desktop on Android, Turnip, Zink, Material You GTK">
-<link rel="canonical" href="https://daryandev.me/tessera-linux/">
-<link rel="icon" href="tessera-icon.png">
+<link rel="canonical" href="https://daryandev.me/papylo-linux/">
+<link rel="icon" href="papylo-linux-icon.png">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Tessera: Linux desktop apps on Android">
+<meta property="og:title" content="papylo-linux: Linux desktop apps on Android">
 <meta property="og:description" content="Debian and Flathub apps on your phone, each as its own Android app, on the GPU, in your phone's colors. Plus a full desktop mode.">
-<meta property="og:url" content="https://daryandev.me/tessera-linux/">
-<meta property="og:image" content="https://daryandev.me/tessera-linux/screenshots/desktop.png">
+<meta property="og:url" content="https://daryandev.me/papylo-linux/">
+<meta property="og:image" content="https://daryandev.me/papylo-linux/screenshots/desktop.png">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  "name": "Tessera",
-  "alternateName": "tessera-linux",
+  "name": "papylo-linux",
+  "alternateName": "papylo-linux",
   "operatingSystem": "Android 7+",
   "applicationCategory": "UtilitiesApplication",
   "description": "Runs Linux desktop apps (Debian and Flathub) on Android as real Android apps, with GPU acceleration, a desktop mode and Material You theming.",
-  "url": "https://daryandev.me/tessera-linux/",
-  "downloadUrl": "https://github.com/daryan044/tessera-linux/releases/latest",
+  "url": "https://daryandev.me/papylo-linux/",
+  "downloadUrl": "https://github.com/daryan044/papylo-linux/releases/latest",
   "softwareVersion": "0.3.0",
   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
   "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
   "author": {"@type": "Person", "name": "Daryan Kamaran Karim", "url": "https://daryandev.me/"},
-  "codeRepository": "https://github.com/daryan044/tessera-linux"
+  "codeRepository": "https://github.com/daryan044/papylo-linux"
 }
 </script>
 <style>
@@ -120,42 +120,42 @@ footer { text-align: center; color: var(--muted); font-size: 0.9rem; margin-top:
 </head>
 <body>
 <nav><div>
-  <strong>Tessera</strong>
+  <strong>papylo-linux</strong>
   <a class="wide" href="#features">Features</a>
   <a class="wide" href="#how">How it works</a>
   <a href="#start">Get started</a>
   <a class="wide" href="#faq">FAQ</a>
-  <a href="https://github.com/daryan044/tessera-linux">GitHub</a>
+  <a href="https://github.com/daryan044/papylo-linux">GitHub</a>
 </div></nav>
 
 <main>
 <header>
-  <img src="tessera-icon.png" alt="Tessera icon">
-  <h1>Tessera</h1>
+  <img src="papylo-linux-icon.png" alt="papylo-linux icon">
+  <h1>papylo-linux</h1>
   <p class="lead">Run Linux desktop apps on Android. Firefox, GIMP, VS Code, LibreOffice, all of
   Debian and 2,800+ Flathub apps, each as its own Android app, on your phone's GPU and in your
   phone's colors. No terminal setup, no VNC, root optional.</p>
   <div class="buttons">
-    <a class="btn primary" href="https://github.com/daryan044/tessera-linux/releases/latest">Download the APK</a>
-    <a class="btn" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/daryan044/tessera-linux">Get it on Obtainium</a>
-    <a class="btn" href="https://github.com/daryan044/tessera-linux">Source on GitHub</a>
+    <a class="btn primary" href="https://github.com/daryan044/papylo-linux/releases/latest">Download the APK</a>
+    <a class="btn" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/daryan044/papylo-linux">Get it on Obtainium</a>
+    <a class="btn" href="https://github.com/daryan044/papylo-linux">Source on GitHub</a>
   </div>
   <p class="small">Version 0.2 (alpha) · Android 7+ · arm64 · free software under the GPLv3</p>
 </header>
 
 <section class="shots" aria-label="Screenshots">
-  <img src="screenshots/apps.png" alt="Tessera's launcher with Linux apps, search and the desktop button" loading="lazy">
-  <img src="screenshots/desktop.png" alt="Tessera's desktop mode with two windows side by side" loading="lazy">
+  <img src="screenshots/apps.png" alt="papylo-linux's launcher with Linux apps, search and the desktop button" loading="lazy">
+  <img src="screenshots/desktop.png" alt="papylo-linux's desktop mode with two windows side by side" loading="lazy">
   <img src="screenshots/store-flathub.png" alt="The store, switched to Flathub" loading="lazy">
   <img src="screenshots/panel.png" alt="The window panel over LibreOffice" loading="lazy">
   <img src="screenshots/desktop-start.png" alt="The desktop mode's Start menu" loading="lazy">
-  <img src="screenshots/files.png" alt="Tessera's file manager" loading="lazy">
-  <img src="screenshots/tasks.png" alt="Tessera's task manager" loading="lazy">
+  <img src="screenshots/files.png" alt="papylo-linux's file manager" loading="lazy">
+  <img src="screenshots/tasks.png" alt="papylo-linux's task manager" loading="lazy">
 </section>
 
 <h2 class="section-title" id="features">What makes it different</h2>
 <p>Running Linux on a phone has meant a terminal app, commands from a forum post and a VNC viewer
-showing a whole desktop shrunk to a phone screen. Tessera turns that into an app launcher: install
+showing a whole desktop shrunk to a phone screen. papylo-linux turns that into an app launcher: install
 Debian with a tap, pick apps from a store, and tap an app to open it in its own window.</p>
 
 <section class="feature">
@@ -163,16 +163,16 @@ Debian with a tap, pick apps from a store, and tap an app to open it in its own 
     <span class="tag">Flathub</span>
     <h2>Flathub on a phone, without root</h2>
     <p>Flatpak normally needs bubblewrap, which needs user namespaces, which Android kernels
-    don't have, so <code>flatpak run</code> can't work on a phone. Tessera runs Flathub apps
+    don't have, so <code>flatpak run</code> can't work on a phone. papylo-linux runs Flathub apps
     anyway.</p>
     <ul>
-      <li><strong>Flatpak installs, Tessera runs.</strong> Flatpak downloads apps and runtimes as
-      usual; Tessera builds each app's world itself: the runtime at <code>/usr</code>, the app at
+      <li><strong>Flatpak installs, papylo-linux runs.</strong> Flatpak downloads apps and runtimes as
+      usual; papylo-linux builds each app's world itself: the runtime at <code>/usr</code>, the app at
       <code>/app</code>, the GL drivers where the runtime expects them. In PRoot mode that takes
       no root at all.</li>
       <li><strong>Fully integrated.</strong> A Flathub app gets the same window, Recents cards,
       keyboard, sound, clipboard, theme and permissions as any Debian app.</li>
-      <li><strong>On the GPU.</strong> Tessera's Turnip driver loads inside Flathub's runtimes:
+      <li><strong>On the GPU.</strong> papylo-linux's Turnip driver loads inside Flathub's runtimes:
       OpenGL 4.6 on Adreno, confirmed with Flathub's mpv.</li>
       <li><strong>One switch.</strong> The store flips between Debian's nearly 2,000 desktop
       apps and Flathub's 2,800+ arm64 apps, with icons, screenshots, categories and search.</li>
@@ -188,12 +188,12 @@ Debian with a tap, pick apps from a store, and tap an app to open it in its own 
   <div>
     <span class="tag">Theming</span>
     <h2>Linux apps in your phone's colors</h2>
-    <p>Linux apps usually look like a 2010 desktop on a phone. Tessera themes them with your
+    <p>Linux apps usually look like a 2010 desktop on a phone. papylo-linux themes them with your
     phone's Material You colors, taken from your wallpaper, and follows dark mode live: switch
     Android to dark and every open Linux app turns dark within seconds, without restarting.</p>
     <ul>
       <li><strong>GTK 3</strong> with a recolored adw-gtk3, <strong>GTK 4 and libadwaita</strong>
-      through a settings portal Tessera serves itself, <strong>Qt</strong> through its GTK theme,
+      through a settings portal papylo-linux serves itself, <strong>Qt</strong> through its GTK theme,
       <strong>LibreOffice</strong> on its GTK front end, and <strong>Firefox</strong> and Chromium
       apps following light and dark.</li>
       <li>A white, rounded pointer (Bibata) instead of X's sharp black arrow.</li>
@@ -201,8 +201,8 @@ Debian with a tap, pick apps from a store, and tap an app to open it in its own 
     </ul>
   </div>
   <div class="pics">
-    <figure><img src="look/before/nemo-dark.png" alt="The Nemo file manager in dark mode without Tessera's theme" loading="lazy"><figcaption>Nemo, before</figcaption></figure>
-    <figure><img src="look/after/nemo-dark.png" alt="The Nemo file manager with Tessera's Material You theme" loading="lazy"><figcaption>Nemo, themed</figcaption></figure>
+    <figure><img src="look/before/nemo-dark.png" alt="The Nemo file manager in dark mode without papylo-linux's theme" loading="lazy"><figcaption>Nemo, before</figcaption></figure>
+    <figure><img src="look/after/nemo-dark.png" alt="The Nemo file manager with papylo-linux's Material You theme" loading="lazy"><figcaption>Nemo, themed</figcaption></figure>
   </div>
 </section>
 
@@ -232,7 +232,7 @@ Debian with a tap, pick apps from a store, and tap an app to open it in its own 
     <span class="tag">Scaling</span>
     <h2>Live scaling, per app</h2>
     <p>Swipe in the window panel and drag <strong>Scale</strong>: the app lays itself out again at
-    the new size while you drag, from small and dense to big and touchable, and Tessera remembers
+    the new size while you drag, from small and dense to big and touchable, and papylo-linux remembers
     the size for next time.</p>
     <p>The same panel has what a phone lacks: right click, Esc, Tab, Ctrl+C, Alt+Tab and F11.</p>
   </div>
@@ -268,7 +268,7 @@ Debian with a tap, pick apps from a store, and tap an app to open it in its own 
   <div>
     <span class="tag">GPU</span>
     <h2>Real GPU acceleration on Snapdragon</h2>
-    <p>Tessera ships its own build of Mesa: <strong>Turnip</strong>, Vulkan for Adreno GPUs
+    <p>papylo-linux ships its own build of Mesa: <strong>Turnip</strong>, Vulkan for Adreno GPUs
     through Android's own GPU driver interface, and <strong>Zink</strong>, OpenGL on top of it.
     Apps get OpenGL 4.6 and Vulkan with no setup; on an Adreno 740, glxgears runs at about 240
     fps.</p>
@@ -329,14 +329,14 @@ Debian with a tap, pick apps from a store, and tap an app to open it in its own 
   <div class="card"><h3>USB devices <em>(experimental)</em></h3><p>Give an app a USB device, even in PRoot mode, or the whole bus for fastboot, adb and other flashing tools in chroot mode.</p></div>
   <div class="card"><h3>Terminal and shortcuts</h3><p>A terminal with extra keys, your own commands as icons, a config editor, and apps installed with apt or .deb listed too.</p></div>
   <div class="card"><h3>Keeps running</h3><p>A foreground service holds sessions, and Setup lifts Android's background process limit in one tap with root, or shows the adb command.</p></div>
-  <div class="card"><h3>Help that knows Tessera</h3><p>When an app misbehaves, diagnostics with the output of the apps that just closed are one tap away, for Claude Code or any assistant.</p></div>
+  <div class="card"><h3>Help that knows papylo-linux</h3><p>When an app misbehaves, diagnostics with the output of the apps that just closed are one tap away, for Claude Code or any assistant.</p></div>
 </div>
 
 <h2 class="section-title" id="how">How it works</h2>
 <div class="grid">
   <div class="card"><h3>Containers</h3><p>PRoot is built from source for Android and ships inside the APK. Chroot mode uses a private mount namespace, a network namespace when network isn't granted, a minimal /dev and an unprivileged user.</p></div>
-  <div class="card"><h3>Display</h3><p>Each app gets its own X server (a fork of Termux:X11), so apps can't see each other's windows. Tessera follows each X window to give it its own Android task.</p></div>
-  <div class="card"><h3>Flathub apps</h3><p>Debian's flatpak installs them; Tessera runs them in a root of their own beside the session's helpers, sharing its X socket, D-Bus and sound, without bubblewrap.</p></div>
+  <div class="card"><h3>Display</h3><p>Each app gets its own X server (a fork of Termux:X11), so apps can't see each other's windows. papylo-linux follows each X window to give it its own Android task.</p></div>
+  <div class="card"><h3>Flathub apps</h3><p>Debian's flatpak installs them; papylo-linux runs them in a root of their own beside the session's helpers, sharing its X socket, D-Bus and sound, without bubblewrap.</p></div>
   <div class="card"><h3>Theming</h3><p>A per-session theme recolored from Android's Material colors, xsettingsd and a small settings portal, rewritten live when Android's colors change.</p></div>
   <div class="card"><h3>Graphics</h3><p>Mesa's Turnip talks to Android's KGSL GPU interface; Zink's frames reach the X server as images, since Android offers no shared-buffer path for them.</p></div>
   <div class="card"><h3>Permissions</h3><p>Each launcher entry is a manifest of what to run and what it may touch. The store writes them for you, with permissions that suit each app's category.</p></div>
@@ -344,21 +344,21 @@ Debian with a tap, pick apps from a store, and tap an app to open it in its own 
 
 <h2 class="section-title" id="start">Get started</h2>
 <ol class="steps">
-  <li>Download the APK from <a href="https://github.com/daryan044/tessera-linux/releases/latest">GitHub releases</a>, or add the repository to <a href="https://github.com/ImranR98/Obtainium">Obtainium</a> to get updates.</li>
-  <li>Open Tessera, go to <strong>Setup</strong> and install Debian 13. Allow it to lift the background process limit when asked.</li>
+  <li>Download the APK from <a href="https://github.com/daryan044/papylo-linux/releases/latest">GitHub releases</a>, or add the repository to <a href="https://github.com/ImranR98/Obtainium">Obtainium</a> to get updates.</li>
+  <li>Open papylo-linux, go to <strong>Setup</strong> and install Debian 13. Allow it to lift the background process limit when asked.</li>
   <li>Open the <strong>Store</strong>, install an app, and tap it. Or tap the desktop button for a whole desktop.</li>
 </ol>
-<p class="small">Needs Android 7 or newer, an arm64 phone and a few GB of free storage. GPU acceleration needs a Snapdragon (Adreno) GPU. Root is optional. This is an alpha: <a href="https://github.com/daryan044/tessera-linux/issues">report bugs on GitHub</a>.</p>
+<p class="small">Needs Android 7 or newer, an arm64 phone and a few GB of free storage. GPU acceleration needs a Snapdragon (Adreno) GPU. Root is optional. This is an alpha: <a href="https://github.com/daryan044/papylo-linux/issues">report bugs on GitHub</a>.</p>
 
 <h2 class="section-title" id="faq">FAQ</h2>
 <details><summary>Do I need root?</summary><p>No. Everything works in PRoot mode. Root adds chroot mode, which enforces permissions properly and runs faster.</p></details>
 <details><summary>Which apps work?</summary><p>Desktop apps from Debian's catalog, Flathub's arm64 apps, and anything you install with apt or as an arm64 .deb. Electron apps like VS Code work.</p></details>
-<details><summary>Flatpak needs bubblewrap. How does Flathub work here?</summary><p>Flatpak only installs; Tessera runs the apps itself, building each one's file system with PRoot or a mount namespace instead of bubblewrap. That also means no Flatpak sandbox: Tessera's own per-app permissions apply instead.</p></details>
+<details><summary>Flatpak needs bubblewrap. How does Flathub work here?</summary><p>Flatpak only installs; papylo-linux runs the apps itself, building each one's file system with PRoot or a mount namespace instead of bubblewrap. That also means no Flatpak sandbox: papylo-linux's own per-app permissions apply instead.</p></details>
 <details><summary>Why isn't it on Google Play?</summary><p>Play requires a newer target API level, and those forbid running programs from app storage, which is where Linux lives. Termux makes the same trade-off.</p></details>
 <details><summary>My apps stop in the background.</summary><p>Android 12 and newer limit background processes. Setup shows whether the limit is on, and lifts it in one tap with root, or gives you the adb command.</p></details>
 <details><summary>An app draws wrong with the GPU on.</summary><p>Hold its icon, open Look and graphics, and try the fix that matches what you see, or switch its GPU off.</p></details>
 
-<footer>Tessera is free software under the GPLv3, made by <a href="/">Daryan Kamaran Karim</a>.
+<footer>papylo-linux is free software under the GPLv3, made by <a href="/">Daryan Kamaran Karim</a>.
 Built on Termux:X11, PRoot, Mesa, adw-gtk3, Bibata, Flatpak and Debian.</footer>
 </main>
 <script data-goatcounter="https://daryandev.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

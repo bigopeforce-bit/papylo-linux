@@ -1,6 +1,6 @@
 <resources>
     <!-- Launcher/home theme: transparent over the system wallpaper, everything drawn in Compose. -->
-    <style name="Theme.Tessera" parent="android:Theme.Material.NoActionBar">
+    <style name="Theme.PapyloLinux" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowShowWallpaper">true</item>
         <item name="android:statusBarColor">@android:color/transparent</item>

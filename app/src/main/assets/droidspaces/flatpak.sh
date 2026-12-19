@@ -8,7 +8,7 @@
 set -e
 
 for c in mount umount mkdir ln rm sed grep cat chmod dirname chroot setpriv; do
-  command -v "$c" >/dev/null 2>&1 || { echo "Tessera Flatpak launcher: $c isn't installed in this container" >&2; exit 127; }
+  command -v "$c" >/dev/null 2>&1 || { echo "papylo-linux Flatpak launcher: $c isn't installed in this container" >&2; exit 127; }
 done
 
 # These paths are generated from Flatpak's deployment metadata. Keep the custom root builder
@@ -35,17 +35,17 @@ share() {
   if ! mount -o remount,bind,ro=recursive "$2" 2>/dev/null; then
     if ! mount -o remount,bind,ro "$2"; then
       if ! umount -R "$2" 2>/dev/null && ! umount "$2" 2>/dev/null; then
-        echo "tessera: fatal: couldn't revoke a writable bind at $2; aborting Flatpak launch" >&2
+        echo "papylo-linux: fatal: couldn't revoke a writable bind at $2; aborting Flatpak launch" >&2
         exit 1
       fi
-      echo "tessera: couldn't enforce read-only access for $2; grant not mounted" >&2
+      echo "papylo-linux: couldn't enforce read-only access for $2; grant not mounted" >&2
       return 1
     fi
-    echo "tessera: recursive read-only unavailable for $2; nested mounts may remain writable" >&2
+    echo "papylo-linux: recursive read-only unavailable for $2; nested mounts may remain writable" >&2
   fi
 }
 
-F=/tmp/.tessera-flatpak-root
+F=/tmp/.papylo-linux-flatpak-root
 mkdir -p "$F"
 mount -t tmpfs -o mode=755,nosuid,nodev tmpfs "$F"
 mkdir -p "$F/usr" "$F/app" "$F/proc" "$F/sys" "$F/dev" "$F/tmp" \
@@ -65,25 +65,25 @@ share "$FP_APP" "$F/app" ro || { echo "Couldn't mount Flatpak app read-only" >&2
 ZYPAK=
 mkdir -p "$F/run/host"
 if [ -e "$F/app/bin/cobalt" ]; then
-  printf '#!/bin/sh\np=$1\nshift\nexec "$p" --no-sandbox "$@"\n' > "$F/run/host/tessera-zypak-chromium"
-  chmod 755 "$F/run/host/tessera-zypak-chromium"
+  printf '#!/bin/sh\np=$1\nshift\nexec "$p" --no-sandbox "$@"\n' > "$F/run/host/papylo-zypak-chromium"
+  chmod 755 "$F/run/host/papylo-zypak-chromium"
   [ -n "$FP_INFO" ] && printf '%s' "$FP_INFO" > "$F/.flatpak-info"
 fi
 for z in zypak-wrapper.sh zypak-wrapper; do
   [ -e "$F/app/bin/$z" ] || continue
   if [ -z "$ZYPAK" ]; then
-    ZYPAK=/run/host/tessera-zypak
-    if [ -e "$F/app/bin/cobalt" ]; then ZYPAK=/run/host/tessera-zypak-chromium
+    ZYPAK=/run/host/papylo-zypak
+    if [ -e "$F/app/bin/cobalt" ]; then ZYPAK=/run/host/papylo-zypak-chromium
     else printf '#!/bin/sh\nexec "$@"\n' > "$F$ZYPAK"; chmod 755 "$F$ZYPAK"; fi
   fi
   mount --bind "$F$ZYPAK" "$F/app/bin/$z"
 done
 # Some call zypak's helper straight, "zypak-helper host - <program> <args>" (VSCodium, #18).
 if [ -e "$F/app/bin/zypak-helper" ]; then
-  printf '#!/bin/sh\nshift\nwhile [ $# -gt 0 ] && [ "$1" != - ]; do shift; done\n[ $# -gt 0 ] && shift\nexec "$@"\n' > "$F/run/host/tessera-zypak-helper"
-  chmod 755 "$F/run/host/tessera-zypak-helper"
-  mount --bind "$F/run/host/tessera-zypak-helper" "$F/app/bin/zypak-helper"
-  ZYPAK=${ZYPAK:-/run/host/tessera-zypak-helper}
+  printf '#!/bin/sh\nshift\nwhile [ $# -gt 0 ] && [ "$1" != - ]; do shift; done\n[ $# -gt 0 ] && shift\nexec "$@"\n' > "$F/run/host/papylo-zypak-helper"
+  chmod 755 "$F/run/host/papylo-zypak-helper"
+  mount --bind "$F/run/host/papylo-zypak-helper" "$F/app/bin/zypak-helper"
+  ZYPAK=${ZYPAK:-/run/host/papylo-zypak-helper}
 fi
 
 if [ -n "$FP_GL" ] && [ -n "$FP_GL_MOUNT" ] && [ -d "$FP_GL" ]; then
@@ -102,7 +102,7 @@ for e in "$F"/usr/etc/*; do
 done
 rm -f "$F/etc/passwd" "$F/etc/group" "$F/etc/hosts" "$F/etc/resolv.conf"
 U=${APP_UID:?APP_UID not set}
-printf 'root:x:0:0:root:/root:/bin/sh\nuser:x:%s:%s:Tessera user:/home/user:/bin/sh\n' "$U" "$U" > "$F/etc/passwd"
+printf 'root:x:0:0:root:/root:/bin/sh\nuser:x:%s:%s:papylo-linux user:/home/user:/bin/sh\n' "$U" "$U" > "$F/etc/passwd"
 printf 'root:x:0:\nuser:x:%s:\n' "$U" > "$F/etc/group"
 printf '127.0.0.1 localhost\n::1 localhost\n' > "$F/etc/hosts"
 if [ -f /etc/resolv.conf ]; then
@@ -113,8 +113,8 @@ fi
 
 mount -t proc proc "$F/proc"
 if ! grep '^Features' /proc/cpuinfo | grep -qw sve; then
-  sed 's/^\(CPU part[[:space:]]*:[[:space:]]*\).*/\10xd41/' /proc/cpuinfo > /tmp/.tessera-flatpak-cpuinfo
-  mount --bind /tmp/.tessera-flatpak-cpuinfo "$F/proc/cpuinfo" 2>/dev/null || true
+  sed 's/^\(CPU part[[:space:]]*:[[:space:]]*\).*/\10xd41/' /proc/cpuinfo > /tmp/.papylo-linux-flatpak-cpuinfo
+  mount --bind /tmp/.papylo-linux-flatpak-cpuinfo "$F/proc/cpuinfo" 2>/dev/null || true
 fi
 mount -t sysfs -o ro sys "$F/sys"
 
@@ -166,14 +166,14 @@ mkdir -p /home/user
 mount --bind /home/user "$F/home/user"
 [ -d /usr/share/fonts ] && { mkdir -p "$F/run/host/fonts"; mount --bind /usr/share/fonts "$F/run/host/fonts"; }
 printf '<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">\n<fontconfig>\n  <dir>/run/host/fonts</dir>\n</fontconfig>\n' > "$F/run/host/font-dirs.xml"
-for o in tessera-gpu tessera-theme; do
+for o in papylo-gpu papylo-theme; do
   [ ! -d "/opt/$o" ] || { mkdir -p "$F/opt/$o"; mount --bind "/opt/$o" "$F/opt/$o"; }
 done
 if ! grep '^Features' /proc/cpuinfo | grep -qw sve; then
   for c in /home/user/.cache; do
-    if [ -d "$c" ] && [ ! -e "$c/.tessera-no-sve" ]; then
+    if [ -d "$c" ] && [ ! -e "$c/.papylo-linux-no-sve" ]; then
       rm -rf "$c/mesa_shader_cache" "$c/mesa_shader_cache_db"
-      : > "$c/.tessera-no-sve"
+      : > "$c/.papylo-linux-no-sve"
     fi
   done
 fi
@@ -182,14 +182,14 @@ fi
 # container namespace. Missing phone paths were already filtered by DroidspacesBackend.
 printf '%s\n' "$BINDS" | while IFS=: read -r src dst mode; do
   [ -n "$src" ] && [ -e "$src" ] || continue
-  # Destinations come from Tessera's filesystem-grant manifest. Never let a malformed destination
+  # Destinations come from papylo-linux's filesystem-grant manifest. Never let a malformed destination
   # escape this app's root when it is prefixed with $F.
   case "$dst" in /*) ;; *) echo "Invalid filesystem grant destination: $dst" >&2; exit 1 ;; esac
   case "/$dst/" in *"/../"*|*"/./"*|*"//"*) echo "Invalid filesystem grant destination: $dst" >&2; exit 1 ;; esac
   [ "$dst" != / ] || { echo "Invalid filesystem grant destination: /" >&2; exit 1; }
   case "$mode" in ro|rw) ;; *) echo "Invalid filesystem grant mode: $mode" >&2; exit 1 ;; esac
   if [ -d "$src" ]; then mkdir -p "$F$dst"; else mkdir -p "$F$(dirname "$dst")"; [ -e "$F$dst" ] || : > "$F$dst"; fi
-  share "$src" "$F$dst" "$mode" || echo "tessera: couldn't share $src at $dst into Flatpak root" >&2
+  share "$src" "$F$dst" "$mode" || echo "papylo-linux: couldn't share $src at $dst into Flatpak root" >&2
 done
 
 set --

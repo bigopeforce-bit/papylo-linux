@@ -17,13 +17,13 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.net.HttpURLConnection
 import java.net.URL
 
-/** A published version of Tessera: its number ("0.8.0"), its page, and what its notes say. */
+/** A published version of PapyloLinux: its number ("0.8.0"), its page, and what its notes say. */
 @Serializable
 data class Release(val version: String, val url: String, val notes: String = "")
 
 /** What the update check last found; see [UpdateChecker]. */
 data class UpdateState(
-    /** Whether Tessera looks for new versions by itself. */
+    /** Whether PapyloLinux looks for new versions by itself. */
     val enabled: Boolean = true,
     /** The newest release, when it's newer than this build. */
     val available: Release? = null,
@@ -37,9 +37,9 @@ data class UpdateState(
 )
 
 /**
- * Looks for a newer Tessera among the project's GitHub releases, at most once a day, and
+ * Looks for a newer PapyloLinux among the project's GitHub releases, at most once a day, and
  * remembers what it found so the notice doesn't depend on being online. It only tells: the
- * user gets the release's page, and installs it the way they installed Tessera.
+ * user gets the release's page, and installs it the way they installed PapyloLinux.
  */
 class UpdateChecker(private val context: Context, private val scope: CoroutineScope) {
     private val prefs = context.getSharedPreferences("launcher", Context.MODE_PRIVATE)
@@ -108,7 +108,7 @@ class UpdateChecker(private val context: Context, private val scope: CoroutineSc
             conn.readTimeout = 15_000
             conn.setRequestProperty("Accept", "application/vnd.github+json")
             // GitHub's API turns away requests without one; nothing here names the phone or the user.
-            conn.setRequestProperty("User-Agent", "Tessera")
+            conn.setRequestProperty("User-Agent", "PapyloLinux")
             if (conn.responseCode != 200) error("GitHub answered ${conn.responseCode}")
             return conn.inputStream.bufferedReader().use { it.readText() }
         } finally {
@@ -129,8 +129,8 @@ class UpdateChecker(private val context: Context, private val scope: CoroutineSc
 
 object Updates {
     /** The newest full release: GitHub leaves drafts and pre-releases out of "latest". */
-    const val LATEST = "https://api.github.com/repos/daryan044/tessera-linux/releases/latest"
-    const val RELEASES = "https://github.com/daryan044/tessera-linux/releases"
+    const val LATEST = "https://api.github.com/repos/daryan044/PapyloLinux/releases/latest"
+    const val RELEASES = "https://github.com/daryan044/PapyloLinux/releases"
 
     private val json = Json { ignoreUnknownKeys = true }
 

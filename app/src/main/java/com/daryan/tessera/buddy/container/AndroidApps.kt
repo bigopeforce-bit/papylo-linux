@@ -36,7 +36,7 @@ data class AndroidApp(
     /** User/profile serial; 0 is the primary user. */
     val userSerial: Long = 0L,
 ) {
-    /** Stable id used inside Tessera home layout/pins. */
+    /** Stable id used inside PapyloLinux home layout/pins. */
     val id: String get() = if (userSerial == 0L) "android:$packageName/$activity" else "android:$userSerial:$packageName/$activity"
 
     val component: ComponentName get() = ComponentName(packageName, activity)

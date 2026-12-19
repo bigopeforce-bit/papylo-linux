@@ -17,7 +17,7 @@ import java.io.File
  * then the user's.
  */
 object HostDns {
-    const val AUTO_MARKER = "# Kept to Android's DNS servers by Tessera. Delete this line to keep your own."
+    const val AUTO_MARKER = "# Kept to Android's DNS servers by PapyloLinux. Delete this line to keep your own."
     /** What earlier versions always wrote, taken as automatic too. */
     internal const val LEGACY = "nameserver 1.1.1.1\nnameserver 8.8.8.8\n"
     private val FALLBACK = listOf("1.1.1.1", "8.8.8.8")
@@ -33,7 +33,7 @@ object HostDns {
         AUTO_MARKER + "\n" + servers.ifEmpty { FALLBACK }.distinct().take(3).joinToString("") { "nameserver $it\n" }
 
     /**
-     * Whether a resolv.conf reading [text] (null: none) is Tessera's to rewrite. An empty one too:
+     * Whether a resolv.conf reading [text] (null: none) is PapyloLinux's to rewrite. An empty one too:
      * it names no server, so nobody chose it, and a write that failed part way left one.
      */
     fun isAutomatic(text: String?): Boolean =

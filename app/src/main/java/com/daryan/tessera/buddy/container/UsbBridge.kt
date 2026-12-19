@@ -27,7 +27,7 @@ import kotlin.coroutines.resume
  * stand-in file per device ([env], [makeTree]). Chroot apps open the real nodes instead.
  */
 object UsbBridge {
-    const val GUEST_DIR = "/opt/tessera-usb"
+    const val GUEST_DIR = "/opt/papylo-usb"
     const val USB_PATH = "/dev/bus/usb/"
     private const val TAG = "UsbBridge"
 
@@ -93,8 +93,8 @@ object UsbBridge {
 
     /** What a bridged session's environment needs, given the one it would have had ([env]). */
     fun env(fds: Map<String, Int>, env: Map<String, String>): Map<String, String> = mapOf(
-        "TESSERA_USB_FDS" to fds.entries.joinToString(";") { (path, fd) -> "$path=$fd" },
-        "LD_PRELOAD" to listOfNotNull("$GUEST_DIR/lib/tessera-usb.so", env["LD_PRELOAD"]).joinToString(":"),
+        "PAPYLO_USB_FDS" to fds.entries.joinToString(";") { (path, fd) -> "$path=$fd" },
+        "LD_PRELOAD" to listOfNotNull("$GUEST_DIR/lib/papylo-usb.so", env["LD_PRELOAD"]).joinToString(":"),
         // Its libusb ahead of Debian's.
         "LD_LIBRARY_PATH" to listOfNotNull("$GUEST_DIR/lib", env["LD_LIBRARY_PATH"]).joinToString(":"),
     )

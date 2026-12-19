@@ -15,7 +15,7 @@ import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 
 /**
- * A whole Linux system as one .tar.gz, to keep and put back (#19): after a reinstall of Tessera,
+ * A whole Linux system as one .tar.gz, to keep and put back (#19): after a reinstall of PapyloLinux,
  * or on a phone reset, without downloading Debian and every app again.
  *
  * Each engine has its own system and its own kind of backup. PRoot's is the folder in app
@@ -55,7 +55,7 @@ object LinuxBackup {
             fields["engine"] != "proot" -> "That backup isn't of PRoot mode's Linux system."
             fields["abi"] != abi -> "That backup is from a phone with another kind of processor (${fields["abi"]}); its programs can't run on this one."
             // Another user profile, or another build of the app: the links inside would point nowhere.
-            fields["path"] != rootfs -> "That backup was made where Tessera's files were at ${fields["path"]}; here they're at $rootfs, " +
+            fields["path"] != rootfs -> "That backup was made where PapyloLinux's files were at ${fields["path"]}; here they're at $rootfs, " +
                 "and the links inside it name the old place. It can only be restored in the same user profile."
             else -> null
         }

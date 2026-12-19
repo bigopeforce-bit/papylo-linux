@@ -58,9 +58,9 @@ class BackendTest {
         val root = proot.buildLaunch(offline.copy(permissions = Permissions(root = true)), session).argv
         assertTrue("--root-id" in root)
         assertFalse(root.any { it.startsWith("--change-id") })
-        // Root sessions (installs) see Tessera's proot, for the bubblewrap stand-in; apps don't.
-        assertTrue("--bind=/app/lib:/opt/tessera-proot" in root)
-        assertFalse(proot.buildLaunch(offline, session).argv.any { "tessera-proot" in it })
+        // Root sessions (installs) see PapyloLinux's proot, for the bubblewrap stand-in; apps don't.
+        assertTrue("--bind=/app/lib:/opt/papylo-proot" in root)
+        assertFalse(proot.buildLaunch(offline, session).argv.any { "papylo-proot" in it })
     }
 
     @Test fun `a runtime that lost its files says so, rather than env not found`() {
@@ -215,11 +215,11 @@ class BackendTest {
 
     @Test fun `themed sessions get the theme's directory and data dirs`() {
         val env = guestEnv(firefox, session.copy(theme = true))
-        assertEquals(ThemeFiles.GUEST_DIR, env["TESSERA_THEME"])
+        assertEquals(ThemeFiles.GUEST_DIR, env["PAPYLO_THEME"])
         // "Open in Android" (AndroidHandoff) first, then the theme, then the system's own.
         assertEquals("${AndroidHandoff.SHARE}:${ThemeFiles.GUEST_DIR}/share:/usr/local/share:/usr/share", env["XDG_DATA_DIRS"])
-        assertFalse("TESSERA_THEME" in guestEnv(firefox, session))
-        assertEquals(File("/app/cache/sessions/s3/tmp/.X11-unix/tessera-theme"), paths.sessionTheme(session))
+        assertFalse("PAPYLO_THEME" in guestEnv(firefox, session))
+        assertEquals(File("/app/cache/sessions/s3/tmp/.X11-unix/papylo-theme"), paths.sessionTheme(session))
     }
 
     @Test fun `gui apps run next to a window manager, terminal apps run bare`() {
@@ -240,20 +240,20 @@ class BackendTest {
 
     @Test fun `full resolution tells each toolkit how much larger to draw`() {
         val at250 = uiScaleEnv(250)
-        assertEquals("2.50", at250["TESSERA_UI_SCALE"])
+        assertEquals("2.50", at250["PAPYLO_UI_SCALE"])
         // GTK only scales widgets by whole numbers; the rest goes to its fonts.
         assertEquals("2", at250["GDK_SCALE"])
         assertEquals("1.25", at250["GDK_DPI_SCALE"])
         // Firefox's own factor replaces GDK_SCALE and is multiplied by GDK_DPI_SCALE.
-        assertEquals("2.00", at250["TESSERA_FIREFOX_SCALE"])
+        assertEquals("2.00", at250["PAPYLO_FIREFOX_SCALE"])
         assertEquals("2.50", at250["QT_SCALE_FACTOR"])
         assertEquals("60", at250["XCURSOR_SIZE"])
         val at100 = uiScaleEnv(100)
         assertEquals("1", at100["GDK_SCALE"])
         assertEquals("1.00", at100["GDK_DPI_SCALE"])
         // Stretched sessions get none of it.
-        assertFalse("TESSERA_UI_SCALE" in guestEnv(firefox, session))
-        assertEquals("1.80", guestEnv(firefox, session.copy(uiScale = 180))["TESSERA_UI_SCALE"])
+        assertFalse("PAPYLO_UI_SCALE" in guestEnv(firefox, session))
+        assertEquals("1.80", guestEnv(firefox, session.copy(uiScale = 180))["PAPYLO_UI_SCALE"])
     }
 
     @Test fun `a desktop runs its window manager beside the desktop helper, not matchbox`() {

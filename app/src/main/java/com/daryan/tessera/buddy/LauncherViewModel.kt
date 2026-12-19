@@ -256,7 +256,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     fun uninstallAndroid(app: AndroidApp) = AndroidApps.uninstall(getApplication(), app)
 
-    /** Request to make Tessera the default home launcher. */
+    /** Request to make PapyloLinux the default home launcher. */
     fun requestDefaultHome(context: android.content.Context) {
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
             val rm = context.getSystemService(android.app.role.RoleManager::class.java)
@@ -349,7 +349,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     /** Whether Flathub installs flush each file to storage: safe, and slow (PRoot above all). */
     val flathubFsync: StateFlow<Boolean> = _flathubFsync
 
-    /** Tessera's stand-in for bubblewrap, which Flathub installs run in its place. */
+    /** PapyloLinux's stand-in for bubblewrap, which Flathub installs run in its place. */
     private val bwrapStandIn by lazy { getApplication<Application>().assets.open("flatpak/bwrap.sh").reader().use { it.readText() } }
 
     /** A Flathub install of [id], as the settings and the stand-in for bubblewrap have it. */
@@ -388,7 +388,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _lowPower = MutableStateFlow(prefs.getBoolean(LauncherContainer.KEY_LOW_POWER, false))
 
-    /** Low power mode: Tessera's own screens without blur and other costly effects (#21). */
+    /** Low power mode: PapyloLinux's own screens without blur and other costly effects (#21). */
     val lowPower: StateFlow<Boolean> = _lowPower
 
     fun setLowPower(on: Boolean) {
@@ -406,7 +406,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         _androidLinks.value = on
     }
 
-    /** Whether a newer Tessera is out, and the check for it; see [UpdateChecker]. */
+    /** Whether a newer PapyloLinux is out, and the check for it; see [UpdateChecker]. */
     val updates = container.updates
 
     private val _diagnosticsEnabled = MutableStateFlow(prefs.getBoolean(LauncherContainer.KEY_DIAGNOSTICS, true))
@@ -422,7 +422,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * Everything an assistant needs to diagnose this phone, as Markdown: how Tessera works, how
+     * Everything an assistant needs to diagnose this phone, as Markdown: how PapyloLinux works, how
      * it is set up here, and the sessions that ended most recently. For the clipboard, and
      * written where a container that was granted it can read the same thing.
      */
@@ -443,7 +443,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         return buildString {
             appendLine("## This phone")
             appendLine()
-            appendLine("- Tessera $version")
+            appendLine("- PapyloLinux $version")
             appendLine("- ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}, Android ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT})")
             // Names the ROM (LineageOS, GrapheneOS, a beta), which can matter more than the version (#14).
             appendLine("- Build: ${android.os.Build.DISPLAY} (${android.os.Build.FINGERPRINT})")
@@ -453,7 +453,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             if (_mode.value == BackendMode.DROIDSPACES) {
                 val c = status?.droidspacesSelected
                 appendLine("- Droidspaces: ${status?.droidspacesBinary ?: "not found"}, container ${c?.name ?: "none picked"}" +
-                    (c?.let { " (${if (it.running) "running" else "stopped"}, Tessera's folders ${if (it.bridged) "bound" else "not bound"}, net ${it.config.netMode}, Android storage ${it.config.androidStorage})" } ?: ""))
+                    (c?.let { " (${if (it.running) "running" else "stopped"}, PapyloLinux's folders ${if (it.bridged) "bound" else "not bound"}, net ${it.config.netMode}, Android storage ${it.config.androidStorage})" } ?: ""))
                 if (c != null) {
                     appendLine("- Container system: ${c.release?.label ?: "unknown"}${if (!c.supported) " (not supported: not Debian or Ubuntu)" else ""}, " +
                         "launch tools missing: ${c.missingTools?.joinToString()?.ifEmpty { "none" } ?: "unknown"}")
@@ -632,7 +632,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     /**
      * Imports the Linux themes in the archive at [uri] and switches to the first, so Linux apps
-     * and Tessera take it at once. Says what happened either way.
+     * and PapyloLinux take it at once. Says what happened either way.
      */
     fun importTheme(uri: android.net.Uri) {
         viewModelScope.launch {
@@ -894,7 +894,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             if (_mode.value == BackendMode.CHROOT && s.su != null && s.chrootRootfs == true && ThemePack.bundle.available(getApplication())) {
                 withContext(Dispatchers.IO) { ThemePack.bundle.installAsRoot(getApplication(), paths.chrootRootfs, s.su) }
             }
-            // A Droidspaces container Tessera was set up in: the same driver and theme files.
+            // A Droidspaces container PapyloLinux was set up in: the same driver and theme files.
             val dsRoot = droidspacesRoot(s)
             if (dsRoot != null && s.su != null && GpuDriver.available(getApplication())) {
                 withContext(Dispatchers.IO) { GpuDriver.installAsRoot(getApplication(), File(dsRoot), s.su) }
@@ -995,7 +995,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     private fun maybeAutoStartDroidspaces(status: HostStatus) {
         if (_mode.value != BackendMode.DROIDSPACES || status.su == null || status.droidspacesBinary == null) return
         val target = status.droidspacesSelected ?: return
-        // Don't start an unprepared container: without Tessera's bridge binds it cannot launch apps.
+        // Don't start an unprepared container: without PapyloLinux's bridge binds it cannot launch apps.
         if (target.running || !target.bridged || !target.supported || _containerBusy.value != null) return
         if (!autoStartAttempted.add(target.name)) return
         startContainer()
@@ -1010,13 +1010,13 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     fun startContainer() = controlContainer("Starting") { host, binary, c -> host.start(binary, c.name) }
 
-    /** Installs what Tessera's launch script needs in the picked, running container ([Droidspaces.LAUNCH_TOOLS]). */
+    /** Installs what PapyloLinux's launch script needs in the picked, running container ([Droidspaces.LAUNCH_TOOLS]). */
     fun installContainerTools() = controlContainer("Installing util-linux in") { host, binary, c -> host.installLaunchTools(binary, c.name) }
 
     fun stopContainer() = controlContainer("Stopping") { host, binary, c -> host.stop(binary, c.name) }
 
     /**
-     * Shares Tessera's folders into the picked container (its saved config) and restarts it if it
+     * Shares PapyloLinux's folders into the picked container (its saved config) and restarts it if it
      * runs: Droidspaces binds folders when a container boots, not into a running one.
      */
     fun prepareContainer() = controlContainer("Setting up") { host, binary, c ->
@@ -1055,7 +1055,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         BackendMode.DROIDSPACES -> _status.value?.let { s ->
             val target = s.droidspacesSelected
             val binary = s.droidspacesBinary
-            // Only a running container that has Tessera's folders: apps start inside it.
+            // Only a running container that has PapyloLinux's folders: apps start inside it.
             if (s.su != null && binary != null && target != null && target.running && target.bridged) {
                 container.droidspaces(s.su, binary, target)
             } else null
@@ -1075,8 +1075,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         mode == BackendMode.DROIDSPACES && status.droidspacesContainers?.isEmpty() == true -> "No Droidspaces containers found"
         mode == BackendMode.DROIDSPACES && status.droidspacesSelected == null -> "Pick a Droidspaces container in Setup"
         mode == BackendMode.DROIDSPACES && status.droidspacesSelected?.supported == false ->
-            "Tessera can't use ${status.droidspacesSelected?.release?.label} containers yet; pick a Debian or Ubuntu one in Setup"
-        mode == BackendMode.DROIDSPACES && status.droidspacesSelected?.bridged != true -> "Set the container up for Tessera in Setup"
+            "PapyloLinux can't use ${status.droidspacesSelected?.release?.label} containers yet; pick a Debian or Ubuntu one in Setup"
+        mode == BackendMode.DROIDSPACES && status.droidspacesSelected?.bridged != true -> "Set the container up for PapyloLinux in Setup"
         mode == BackendMode.DROIDSPACES && status.droidspacesSelected?.running != true -> "${status.droidspacesName} is stopped; start it in Setup"
         mode == BackendMode.DROIDSPACES && !status.droidspacesSelected?.missingTools.isNullOrEmpty() ->
             "${status.droidspacesName} lacks ${status.droidspacesSelected?.missingTools?.joinToString()}; install them in Setup"
@@ -1354,7 +1354,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         return true
     }
 
-    /** Queues upgrading the Linux system's own packages (Debian's apt), Tessera's helpers with them. */
+    /** Queues upgrading the Linux system's own packages (Debian's apt), PapyloLinux's helpers with them. */
     fun upgradeLinux(): Boolean {
         val backend = backend() ?: return false
         if (blocker(_status.value, _mode.value) != null) return false

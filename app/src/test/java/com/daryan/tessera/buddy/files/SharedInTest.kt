@@ -37,7 +37,7 @@ class SharedInTest {
         assertNull(of(send, streams = listOf("file:///data/data/com.daryan.tessera.buddy/shared_prefs/launcher.xml")))
         assertNull(of(view, data = "content://com.daryan.tessera.buddy.files/transfer/x"))
         assertNull(of(view, data = "content://10@com.daryan.tessera.buddy.files/transfer/x"))
-        assertNull(of(view, data = "CONTENT://COM.DARYAN.TESSERA.files/transfer/x"))
+        assertNull(of(view, data = "CONTENT://COM.DARYAN.PAPYLO.files/transfer/x"))
         assertEquals(SharedIn.Files(listOf(photo)), of(sendMany, streams = listOf("file:///etc/hosts", photo)))
     }
 

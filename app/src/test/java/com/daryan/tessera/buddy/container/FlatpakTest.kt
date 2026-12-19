@@ -67,14 +67,14 @@ class FlatpakTest {
 
     @Test fun `the app's environment goes under the session's, with the theme's data dir first`() {
         val ref = resolve()!!
-        val session = mapOf("XCURSOR_PATH" to "/opt/tessera-theme/share/icons", "XDG_DATA_DIRS" to "/tmp/.X11-unix/tessera-theme/share:/usr/local/share:/usr/share")
+        val session = mapOf("XCURSOR_PATH" to "/opt/papylo-theme/share/icons", "XDG_DATA_DIRS" to "/tmp/.X11-unix/papylo-theme/share:/usr/local/share:/usr/share")
         val env = Flatpak.env(ref, gpu = false, sessionEnv = session)
         assertFalse("XCURSOR_PATH" in env)
-        assertEquals("/tmp/.X11-unix/tessera-theme/share:/app/share:/usr/share:/usr/share/runtime/share", env["XDG_DATA_DIRS"])
+        assertEquals("/tmp/.X11-unix/papylo-theme/share:/app/share:/usr/share:/usr/share/runtime/share", env["XDG_DATA_DIRS"])
         assertEquals("/app/lib:/usr/lib/aarch64-linux-gnu/GL/default/lib", env["LD_LIBRARY_PATH"])
         assertEquals("/usr/lib/aarch64-linux-gnu/GL/default/share/glvnd/egl_vendor.d", env["__EGL_VENDOR_LIBRARY_DIRS"])
         val gpu = Flatpak.env(ref, gpu = true, sessionEnv = session)
-        assertEquals("/opt/tessera-gpu/lib:/app/lib", gpu["LD_LIBRARY_PATH"])
+        assertEquals("/opt/papylo-gpu/lib:/app/lib", gpu["LD_LIBRARY_PATH"])
         assertFalse("__EGL_VENDOR_LIBRARY_DIRS" in gpu)
         // The XDG base folders flatpak run sets, under the session's home, unless it set them.
         assertEquals("/home/user/.config", env["XDG_CONFIG_HOME"])
@@ -101,8 +101,8 @@ class FlatpakTest {
         assertTrue("fsync=false" in Flatpak.uninstallScript("io.mpv.Mpv", fsync = false))
         // The bubblewrap stand-in, written out and named to flatpak before it runs.
         val withStandIn = Flatpak.installScript("io.mpv.Mpv", bwrap = "#!/bin/sh\necho stand-in\n")
-        assertTrue("cat > /tmp/.tessera-bwrap <<'TESSERA_BWRAP'\n#!/bin/sh\necho stand-in\nTESSERA_BWRAP\n" in withStandIn)
-        assertTrue(withStandIn.indexOf("export FLATPAK_BWRAP=/tmp/.tessera-bwrap") < withStandIn.indexOf("flatpak install"))
+        assertTrue("cat > /tmp/.PapyloLinux-bwrap <<'PAPYLO_BWRAP'\n#!/bin/sh\necho stand-in\nPAPYLO_BWRAP\n" in withStandIn)
+        assertTrue(withStandIn.indexOf("export FLATPAK_BWRAP=/tmp/.PapyloLinux-bwrap") < withStandIn.indexOf("flatpak install"))
         assertFalse("FLATPAK_BWRAP" in Flatpak.installScript("io.mpv.Mpv"))
         assertFalse(Flatpak.validId("io.mpv.Mpv; rm -rf /"))
         assertFalse(Flatpak.validId("mpv"))

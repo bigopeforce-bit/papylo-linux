@@ -34,7 +34,7 @@ enum class HomeIconSize(val label: String, val iconDp: Int, val glyphDp: Int) {
     LARGE("Large", 88, 36),
 }
 
-/** The widgets Tessera has, on its own home screen and the phone's alike. */
+/** The widgets PapyloLinux has, on its own home screen and the phone's alike. */
 @Serializable
 enum class WidgetKind(val label: String, val description: String, val needsTarget: Boolean = false) {
     APP("App", "Start one app", needsTarget = true),
@@ -47,7 +47,7 @@ enum class WidgetKind(val label: String, val description: String, val needsTarge
 @Serializable
 data class WidgetTarget(val appId: String, val name: String)
 
-/** A widget on one of Tessera's tabs, with its own settings. */
+/** A widget on one of PapyloLinux's tabs, with its own settings. */
 @Serializable
 data class HomeWidget(
     val id: String,

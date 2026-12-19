@@ -17,7 +17,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "tessera"
+rootProject.name = "papylo-linux"
 include(":app")
 
 // Termux:X11's X server and window (our fork, see third_party/termux-x11).
@@ -29,10 +29,10 @@ project(":shell-loader:stub").projectDir = file("third_party/termux-x11/shell-lo
 project(":shell-loader").projectDir = file("third_party/gradle-empty")
 
 // The X server's native part needs a Linux host to build; scripts/x11/build-native.sh builds it
-// once (through this project, with -Ptessera.buildX11) into build/x11/jniLibs, and every other
+// once (through this project, with -Ppapylo.buildX11) into build/x11/jniLibs, and every other
 // build takes it from there.
 gradle.rootProject {
-    if (!providers.gradleProperty("tessera.buildX11").isPresent) {
+    if (!providers.gradleProperty("papylo.buildX11").isPresent) {
         extensions.extraProperties["lorie.prebuiltJniLibs"] = "build/x11/jniLibs"
     }
 }

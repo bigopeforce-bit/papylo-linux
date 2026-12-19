@@ -277,7 +277,7 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
     val appResults = remember(apps, appQuery.text) { searchApps(apps, appQuery.text.toString()) }
     val androidResults = remember(androidApps, appQuery.text) { searchAndroidApps(androidApps, appQuery.text.toString()) }
     // The task manager samples only while Sessions is on screen. It reads as root wherever root
-    // has been granted, to see what runs as root (chroot apps, and Tessera's own root helpers,
+    // has been granted, to see what runs as root (chroot apps, and PapyloLinux's own root helpers,
     // which outlive a switch to PRoot mode).
     val monitorSu = if (mode != BackendMode.PROOT || vm.rootGranted) status?.su else null
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
@@ -391,14 +391,14 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
                             scope.launch {
                                 val report = vm.diagnosticsReport()
                                 context.getSystemService(android.content.ClipboardManager::class.java)
-                                    .setPrimaryClip(android.content.ClipData.newPlainText("Tessera diagnostics", report))
+                                    .setPrimaryClip(android.content.ClipData.newPlainText("PapyloLinux diagnostics", report))
                                 snackbar.showSnackbar("Diagnostics copied, ready to paste")
                             }
                         },
                         settings = closing { showSettings = true },
                         setHome = closing {
                             if (!vm.isDefaultHome()) vm.requestDefaultHome(context)
-                            else scope.launch { snackbar.showSnackbar("Tessera is already the default launcher") }
+                            else scope.launch { snackbar.showSnackbar("PapyloLinux is already the default launcher") }
                             defaultHome = vm.isDefaultHome()
                         },
                         defaultHome = defaultHome,
@@ -702,7 +702,7 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
                         scope.launch {
                             val report = vm.diagnosticsReport()
                             context.getSystemService(android.content.ClipboardManager::class.java)
-                                .setPrimaryClip(android.content.ClipData.newPlainText("Tessera diagnostics", report))
+                                .setPrimaryClip(android.content.ClipData.newPlainText("PapyloLinux diagnostics", report))
                             snackbar.showSnackbar("Diagnostics copied, ready to paste")
                         }
                     },
@@ -710,7 +710,7 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
                     backup = backupProgress,
                     onBackup = {
                         val day = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).format(java.util.Date())
-                        backupSaver.launch("tessera-linux-${mode.short.lowercase()}-$day.tar.gz")
+                        backupSaver.launch("PapyloLinux-${mode.short.lowercase()}-$day.tar.gz")
                     },
                     onRestore = { backupPicker.launch(arrayOf("*/*")) },
                     droidspaces = DroidspacesActions(
@@ -865,7 +865,7 @@ fun LauncherApp(vm: LauncherViewModel = viewModel()) {
             title = { Text("${prompt.app.name} needs ${prompt.missing.label}") },
             text = {
                 Text(
-                    "It stopped because Linux doesn't have ${prompt.missing.label}. Tessera can look up which Debian package " +
+                    "It stopped because Linux doesn't have ${prompt.missing.label}. PapyloLinux can look up which Debian package " +
                         "has it and install it, in the background under Installs. The first time, that downloads Debian's " +
                         "lists of every package's files, a few tens of MB.",
                 )

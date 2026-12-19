@@ -1,8 +1,8 @@
 # Droidspaces mode
 
-Tessera can run its apps inside a container you made with
+papylo-linux can run its apps inside a container you made with
 [Droidspaces](https://github.com/ravindu644/Droidspaces-OSS): a whole Linux system with its own
-init, which keeps running beside Tessera. Pick the **Droidspaces** engine in the side menu or in
+init, which keeps running beside papylo-linux. Pick the **Droidspaces** engine in the side menu or in
 Setup, pick which container to use, and apps start in it.
 
 This is the third engine, next to PRoot and chroot. Like chroot it needs root, and each app gets
@@ -14,38 +14,38 @@ setup, its other services (systemd, sshd, a web server) are the container's own.
 
 Use chroot mode for apps you don't trust. In Droidspaces mode:
 
-- **The rest of the container isn't confined.** `/mnt/tessera/sessions` holds every app's X server
-  socket, and only the apps Tessera starts have it hidden. The container's own services, and
+- **The rest of the container isn't confined.** `/mnt/papylo/sessions` holds every app's X server
+  socket, and only the apps papylo-linux starts have it hidden. The container's own services, and
   anyone logged into it, can connect to any app's X server and read its windows and keystrokes.
 - **Apps see the container's whole `/dev`** (Flathub apps excepted, which get a minimal one).
   Which devices an app can open comes down to each node's file mode, not the app's device grants,
-  so Tessera shows the Devices permission as not enforced.
-- **Tessera runs its launch script as root with the container's own programs** (`sh`, `mount`,
+  so papylo-linux shows the Devices permission as not enforced.
+- **papylo-linux runs its launch script as root with the container's own programs** (`sh`, `mount`,
   `unshare`, `setpriv`). Whoever can change the container's system files can change what runs as
   root at every launch.
 - **Read-only folders** need a kernel with recursive read-only bind mounts. On older ones, folders
-  mounted inside a read-only grant stay writable (Tessera says so when the app starts).
+  mounted inside a read-only grant stay writable (papylo-linux says so when the app starts).
 
 ## What you need
 
-- Root (Magisk, KernelSU or APatch), and Droidspaces installed. Tessera looks for the binary at
+- Root (Magisk, KernelSU or APatch), and Droidspaces installed. papylo-linux looks for the binary at
   `/data/local/Droidspaces/bin/droidspaces` (where the Droidspaces app puts it), then on `PATH`.
-- A **Debian or Ubuntu** container, or one derived from them (Kali, Mint…). Tessera installs apps
+- A **Debian or Ubuntu** container, or one derived from them (Kali, Mint…). papylo-linux installs apps
   with `apt`, and Setup shows what system each container is and won't use the others (Arch and
   the like are on the roadmap). Its launch script uses `unshare`, `mount` and `setpriv` from
   util-linux and `base64` from coreutils; if any is missing, Setup says so and **Install
   util-linux** puts them in with apt.
-- Droidspaces v7.0.0 or later. Tessera only uses `start`, `stop`, `restart`, `run` and `pid`, so it
+- Droidspaces v7.0.0 or later. papylo-linux only uses `start`, `stop`, `restart`, `run` and `pid`, so it
   doesn't depend on the `--format` flag that v7.1.0 renamed to `--json`.
 
 ## Setting up
 
 1. Make a container in the Droidspaces app (or on the command line).
-2. In Tessera: **Setup → Droidspaces**, pick the container under **Container**.
-3. **Set up for Tessera**. This is once per container, and asks first. Droidspaces binds folders
-   when a container boots and can't add one to a running container, so Tessera adds two entries to
+2. In papylo-linux: **Setup → Droidspaces**, pick the container under **Container**.
+3. **Set up for papylo-linux**. This is once per container, and asks first. Droidspaces binds folders
+   when a container boots and can't add one to a running container, so papylo-linux adds two entries to
    the container's saved `bind_mounts` (a copy of the original config is kept as
-   `container.config.bak-tessera`) and restarts it if it was running.
+   `container.config.bak-papylo`) and restarts it if it was running.
 4. **Start** the container if it's stopped. Apps now open in it.
 
 Turn on **Android storage** for the container in Droidspaces if you want apps to see the phone's
@@ -68,26 +68,26 @@ folders; and **Hardware access** or **GPU** if you want GPU acceleration or USB 
   missing from a derivative doesn't stop an app's install.
 - **Debian 13 as a fallback source.** In a Debian derivative or a Debian newer than 13 (Kali,
   Debian testing; not Ubuntu), when an install needs a package the system's own sources don't have
-  (Kali, following Debian testing, has no `libfuse2t64`), Tessera adds Debian 13's sources once,
-  as `/etc/apt/sources.list.d/tessera-debian.sources`, pinned at priority 50 in
-  `/etc/apt/preferences.d/tessera-debian`. So a package comes from Debian only when the system has
+  (Kali, following Debian testing, has no `libfuse2t64`), papylo-linux adds Debian 13's sources once,
+  as `/etc/apt/sources.list.d/papylo-debian.sources`, pinned at priority 50 in
+  `/etc/apt/preferences.d/papylo-debian`. So a package comes from Debian only when the system has
   none of its own, and nothing installed is ever replaced by Debian's version. Delete both files to
   undo it.
 
-## What Tessera shares into the container
+## What papylo-linux shares into the container
 
 | Where in the container | What | Why |
 |---|---|---|
-| `/mnt/tessera/sessions` | the app's session folders (`cache/sessions`) | each app's X server socket and the files it and Tessera exchange |
-| `/mnt/tessera/bin` (read-only) | `enter.sh` and `flatpak.sh` | the ordinary app entry point and the Flatpak root builder |
+| `/mnt/papylo/sessions` | the app's session folders (`cache/sessions`) | each app's X server socket and the files it and papylo-linux exchange |
+| `/mnt/papylo/bin` (read-only) | `enter.sh` and `flatpak.sh` | the ordinary app entry point and the Flatpak root builder |
 
-Nothing else of Tessera's is visible to the container, and the apps themselves don't see
-`/mnt/tessera` at all: `enter.sh` hides it before the app starts, once the app's own X socket is
+Nothing else of papylo-linux's is visible to the container, and the apps themselves don't see
+`/mnt/papylo` at all: `enter.sh` hides it before the app starts, once the app's own X socket is
 bound (it holds every session's socket).
 
 ## How an app starts
 
-`su -c 'droidspaces --name=<container> run -- /bin/sh /mnt/tessera/bin/enter.sh <session> <settings>'`
+`su -c 'droidspaces --name=<container> run -- /bin/sh /mnt/papylo/bin/enter.sh <session> <settings>'`
 
 `<settings>` is the app's settings as shell assignments, one per line, so nothing has to survive
 `droidspaces run`'s environment. They come on root's command line rather than in a file in the
@@ -97,7 +97,7 @@ session's folder, because apps run as the uid that owns those folders and could 
 1. makes a private mount namespace, and a private network namespace when the app has no network
    permission, with `unshare`;
 2. gives the app its own `/tmp` and `/dev/shm`, binds the app's session folder at `/tmp/.X11-unix`,
-   shares the folders it was granted, and hides `/mnt/tessera`;
+   shares the folders it was granted, and hides `/mnt/papylo`;
 3. gives the app's uid a name (`user`), and drops to that uid with `setpriv`, with no new
    privileges and no capabilities.
 
@@ -108,35 +108,35 @@ namespace.
 
 - **Folders.** A grant is shared only if the container can see the folder: the phone's storage (when
   the container has Android storage on) or a path in the container's own `bind_mounts`. Others are
-  skipped, and Tessera says so when the app starts.
-- **Flathub apps** use Tessera's custom Flatpak launcher, which builds a root with the installed
+  skipped, and papylo-linux says so when the app starts.
+- **Flathub apps** use papylo-linux's custom Flatpak launcher, which builds a root with the installed
   runtime at `/usr` and app at `/app` inside each launch's private mount namespace. It does not run
   `flatpak run` or enable Droidspaces' broader `--allow-sandboxing` option. As in PRoot/chroot,
-  this is not Flatpak's own bubblewrap sandbox; Tessera's per-app permissions apply instead. The
+  this is not Flatpak's own bubblewrap sandbox; papylo-linux's per-app permissions apply instead. The
   Droidspaces path still needs broader device-level testing.
 - **Controlling this phone with adb** (the adb permission) isn't available yet.
-- **DNS** is the container's own (Droidspaces' `dns_servers`); Tessera doesn't rewrite it.
+- **DNS** is the container's own (Droidspaces' `dns_servers`); papylo-linux doesn't rewrite it.
 - **USB and GPU** need the device nodes inside the container: turn on hardware access or GPU in
   Droidspaces. Without them the permission has nothing to hand over.
 - Restarting or stopping the container ends every app running in it.
-- **The container's `user` account becomes Tessera's.** Apps run as Tessera's own uid, so the
+- **The container's `user` account becomes papylo-linux's.** Apps run as papylo-linux's own uid, so the
   first launch sets `user`'s uid and group in `/etc/passwd` and `/etc/group` to it (adding `user`
-  if there's none) and hands `/home/user` over to it. Tessera's GPU driver and theme pack are
-  installed into the container too. Use a container made for Tessera rather than one you work in.
+  if there's none) and hands `/home/user` over to it. papylo-linux's GPU driver and theme pack are
+  installed into the container too. Use a container made for papylo-linux rather than one you work in.
 - A running container's saved config is read from the copy it booted with, so "set up" shows as
   needed until the container has been restarted after being prepared.
 
 ## Troubleshooting
 
-- *"Droidspaces isn't installed"*: Tessera found no binary and root may have been refused. Check
-  that Tessera was granted root, then **Check again**.
-- *"Set the container up for Tessera in Setup"*: the container booted without the two bind mounts.
-  **Set up for Tessera** (restart it if you edited the config by hand).
-- *App exits at once with `Tessera's folders aren't in this container`*: the same, seen from inside.
+- *"Droidspaces isn't installed"*: papylo-linux found no binary and root may have been refused. Check
+  that papylo-linux was granted root, then **Check again**.
+- *"Set the container up for papylo-linux in Setup"*: the container booted without the two bind mounts.
+  **Set up for papylo-linux** (restart it if you edited the config by hand).
+- *App exits at once with `papylo-linux's folders aren't in this container`*: the same, seen from inside.
 - *"… lacks setpriv; install them in Setup"*: **Setup → Container → Install util-linux**, or
   `apt install util-linux mount` in the container yourself.
-- *"Tessera can't use Arch Linux containers yet"*: pick or make a Debian or Ubuntu container.
+- *"papylo-linux can't use Arch Linux containers yet"*: pick or make a Debian or Ubuntu container.
 - *An app you installed isn't in the Apps tab*: its program isn't in this container (it may be in
   another engine's system). Install it from the Store here, then **Check again**.
 - Use **Copy diagnostics** in the side menu: it lists the container, whether it runs, and whether
-  Tessera's folders are bound.
+  papylo-linux's folders are bound.

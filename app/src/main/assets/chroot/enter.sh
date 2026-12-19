@@ -58,8 +58,8 @@ if ! grep '^Features' /proc/cpuinfo | grep -qw sve; then
   mount --bind "$R/run/.cpuinfo" "$R/proc/cpuinfo"
   # Shaders compiled before that are in Mesa's disk cache, which doesn't key them by core.
   for c in "$R/root/.cache" "$R/home/user/.cache"; do
-    if [ -d "$c" ] && [ ! -e "$c/.tessera-no-sve" ]; then
-      rm -rf "$c/mesa_shader_cache" "$c/mesa_shader_cache_db"; touch "$c/.tessera-no-sve"
+    if [ -d "$c" ] && [ ! -e "$c/.papylo-linux-no-sve" ]; then
+      rm -rf "$c/mesa_shader_cache" "$c/mesa_shader_cache_db"; touch "$c/.papylo-linux-no-sve"
     fi
   done
 fi
@@ -112,7 +112,7 @@ fi
 # apt empties the terminal's input with a non-blocking read before it starts dpkg. Through
 # KernelSU's su (SukiSU, at least) the terminal ignores non-blocking mode, so that read waits for
 # a key nobody presses and every install stopped after downloading, dpkg never started.
-conf="$R/etc/apt/apt.conf.d/99tessera-no-flush-stdin"
+conf="$R/etc/apt/apt.conf.d/99papylo-no-flush-stdin"
 if [ -d "${conf%/*}" ] && [ ! -e "$conf" ]; then
   printf 'DPkg::FlushSTDIN "false";\n' > "$conf"
 fi
@@ -152,7 +152,7 @@ mkdir -p "$R/home/user"
 if grep -q '^user:' "$R/etc/passwd"; then
   sed -i "s#^user:[^:]*:[0-9]*:[0-9]*:#user:x:$U:$U:#" "$R/etc/passwd"
 else
-  echo "user:x:$U:$U:Tessera user:/home/user:/bin/bash" >> "$R/etc/passwd"
+  echo "user:x:$U:$U:papylo-linux user:/home/user:/bin/bash" >> "$R/etc/passwd"
 fi
 if grep -q '^user:' "$R/etc/group"; then
   sed -i "s#^user:[^:]*:[0-9]*:#user:x:$U:#" "$R/etc/group"

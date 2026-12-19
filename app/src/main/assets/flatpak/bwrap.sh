@@ -2,19 +2,19 @@
 # Copyright (C) 2026 Daryan Kamaran Karim
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Tessera's stand-in for bubblewrap, which needs user namespaces Android kernels don't have.
+# papylo-linux's stand-in for bubblewrap, which needs user namespaces Android kernels don't have.
 # flatpak runs it (FLATPAK_BWRAP) for an app's apply_extra script, which unpacks what its maker
 # ships separately (VS Code's .deb, 1Password's tarball), and for its triggers (menu, icon and
 # MIME caches). It builds the root bubblewrap was asked for: with bind mounts in a mount
 # namespace of its own in chroot mode, where installs run as root, or as a PRoot inside PRoot's
-# own in PRoot mode, where Tessera puts its proot at /opt/tessera-proot. It isolates nothing:
+# own in PRoot mode, where papylo-linux puts its proot at /opt/papylo-proot. It isolates nothing:
 # what it runs is what flatpak itself installed.
 
-PROOT=/opt/tessera-proot/libproot.so
+PROOT=/opt/papylo-proot/libproot.so
 
 # Chroot mode, second half: in a mount namespace of its own (so the mounts go when it ends), the
 # root the first half wrote down in $2, then the command in it.
-if [ "$1" = --tessera-mount ]; then
+if [ "$1" = --papylo-mount ]; then
   W=$2
   NR=$W/root
   mount -t tmpfs tmpfs "$NR"
@@ -99,7 +99,7 @@ while IFS= read -r a <&3; do
 done
 cat <&3 >> "$W/cmd"
 exec 3<&-
-[ -s "$W/cmd" ] || { echo "bwrap (Tessera): no command" >&2; exit 1; }
+[ -s "$W/cmd" ] || { echo "bwrap (papylo-linux): no command" >&2; exit 1; }
 
 # What runs in the new root: env with only the variables asked for (as --clearenv), then a shell
 # that goes to --chdir and starts the command.
@@ -128,7 +128,7 @@ if [ -x "$PROOT" ]; then
     esac
   done < "$W/ops"
   mkdir -p "$W/proot"
-  PROOT_LOADER=/opt/tessera-proot/libproot-loader.so PROOT_TMP_DIR=$W/proot \
+  PROOT_LOADER=/opt/papylo-proot/libproot-loader.so PROOT_TMP_DIR=$W/proot \
     exec "$PROOT" --kill-on-exit --link2symlink --root-id "$@"
 fi
 
@@ -136,4 +136,4 @@ fi
 # a mount point to change it on, and enter.sh made every mount private already.
 : > "$W/run"
 for a in "$@"; do printf '%s\n' "$a" >> "$W/run"; done
-exec unshare -m --propagation unchanged "$0" --tessera-mount "$W"
+exec unshare -m --propagation unchanged "$0" --papylo-mount "$W"

@@ -115,7 +115,7 @@ class BtHidSink private constructor(
         }.sortedBy { it.name.orEmpty().lowercase() }
     }.getOrDefault(emptyList())
 
-    /** The name a PC lists this phone under: its own Bluetooth name, not "Tessera". */
+    /** The name a PC lists this phone under: its own Bluetooth name, not "PapyloLinux". */
     val phoneName: String @SuppressLint("MissingPermission") get() = runCatching { adapter.name }.getOrNull() ?: "this phone"
 
     @SuppressLint("MissingPermission")
@@ -193,9 +193,9 @@ class BtHidSink private constructor(
             Log.i(TAG, "got the HID device profile")
             val sink = BtHidSink(profile, adapter)
             val sdp = BluetoothHidDeviceAppSdpSettings(
-                "Tessera",
+                "PapyloLinux",
                 "Phone as mouse and keyboard",
-                "Tessera",
+                "PapyloLinux",
                 BluetoothHidDevice.SUBCLASS1_COMBO,
                 HidReports.COMBINED_DESCRIPTOR,
             )

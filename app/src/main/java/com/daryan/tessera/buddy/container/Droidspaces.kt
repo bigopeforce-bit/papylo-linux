@@ -12,7 +12,7 @@ data class DroidspacesContainer(
     val config: DroidspacesConfig,
     /** The container's init, as the phone numbers processes; null while it is stopped. */
     val pid: Int?,
-    /** Tessera's folders are shared into it (as it booted, when it runs). */
+    /** PapyloLinux's folders are shared into it (as it booted, when it runs). */
     val bridged: Boolean,
     /** What its os-release says it is; null when its files couldn't be read (a stopped image). */
     val release: GuestRelease? = null,
@@ -21,7 +21,7 @@ data class DroidspacesContainer(
 ) {
     val running: Boolean get() = pid != null
 
-    /** Whether Tessera can install and run apps in it: a Debian-family system, or not known yet. */
+    /** Whether PapyloLinux can install and run apps in it: a Debian-family system, or not known yet. */
     val supported: Boolean get() = release?.isDebianFamily != false
 
     /**
@@ -35,27 +35,27 @@ data class DroidspacesContainer(
     }
 }
 
-/** Where Droidspaces keeps things, and where Tessera's folders show up inside a container. */
+/** Where Droidspaces keeps things, and where PapyloLinux's folders show up inside a container. */
 object Droidspaces {
     const val WORKSPACE = "/data/local/Droidspaces"
     const val CONTAINERS = "$WORKSPACE/Containers"
     val BINARY_PATHS = listOf("$WORKSPACE/bin/droidspaces")
 
     /**
-     * The folders Tessera shares into a container, at container start (Droidspaces has no way to
+     * The folders PapyloLinux shares into a container, at container start (Droidspaces has no way to
      * add a mount to a running container). Not under /run: some init systems mount a fresh one.
      */
-    const val GUEST_SHARE = "/mnt/tessera"
+    const val GUEST_SHARE = "/mnt/papylo"
     const val GUEST_SESSIONS = "$GUEST_SHARE/sessions"
     const val GUEST_BIN = "$GUEST_SHARE/bin"
     const val GUEST_SCRIPT = "$GUEST_BIN/enter.sh"
 
     /** enter.sh's argument for "read stdin from the FIFO in /run", for piped launches. */
-    const val STDIN_FIFO_FLAG = "--tessera-stdin-fifo"
+    const val STDIN_FIFO_FLAG = "--papylo-stdin-fifo"
     /** That FIFO's name in the container's /run, before the session id. */
     const val STDIN_FIFO_PREFIX = ".tessera-stdin-"
 
-    /** What a container needs bound to run Tessera's apps: every session's files, and the script. */
+    /** What a container needs bound to run PapyloLinux's apps: every session's files, and the script. */
     fun bridgeBinds(paths: ContainerPaths) = listOf(
         DroidspacesBind(paths.sessionsDir.invariantSeparatorsPath, GUEST_SESSIONS),
         DroidspacesBind(paths.droidspacesDir.invariantSeparatorsPath, GUEST_BIN, readOnly = true),
@@ -73,7 +73,7 @@ object Droidspaces {
 
 /**
  * Droidspaces seen from the app, through root: which containers exist, starting and stopping
- * them, and preparing one for Tessera. Every call blocks; call them off the main thread.
+ * them, and preparing one for PapyloLinux. Every call blocks; call them off the main thread.
  */
 class DroidspacesHost(private val su: String) {
     class Result(val ok: Boolean, val output: String)
@@ -89,7 +89,7 @@ class DroidspacesHost(private val su: String) {
 
     /**
      * Every container in Droidspaces' workspace, stopped ones too; null when root answered
-     * nothing usable. The config of a running one is the one it booted with, so what Tessera
+     * nothing usable. The config of a running one is the one it booted with, so what PapyloLinux
      * reads about it (what is bound) is what is actually in it.
      */
     fun containers(binary: String, needed: List<DroidspacesBind>): List<DroidspacesContainer>? {
@@ -172,7 +172,7 @@ class DroidspacesHost(private val su: String) {
     }
 
     /**
-     * Shares Tessera's folders ([needed]) into [name]: they are added to the container's saved
+     * Shares PapyloLinux's folders ([needed]) into [name]: they are added to the container's saved
      * config, which Droidspaces applies the next time the container boots. A running container
      * is restarted when [restart] says so (its apps end). Everything else in the config stays.
      */
@@ -185,7 +185,7 @@ class DroidspacesHost(private val su: String) {
         }
         val updated = DroidspacesConfig.withBinds(current.text, needed)
         // A copy of the original, once; the write keeps the file's owner and mode.
-        val write = suRun("[ -f $file.bak-tessera ] || cp -p $file $file.bak-tessera; cat > $file", 15, stdin = updated)
+        val write = suRun("[ -f $file.bak-papylo ] || cp -p $file $file.bak-papylo; cat > $file", 15, stdin = updated)
         if (write == null || write.code != 0) return Result(false, "Couldn't save the container's config: ${write?.text?.trim().orEmpty()}")
         return if (restart) restart(binary, name) else Result(true, "")
     }
@@ -216,7 +216,7 @@ class DroidspacesHost(private val su: String) {
     }.getOrNull()
 
     companion object {
-        private const val MARK = "@@TESSERA "
+        private const val MARK = "@@PAPYLO "
         private const val PID_MARK = "@@PID "
         private const val RELEASE_MARK = "@@RELEASE"
         private const val TOOLS_MARK = "@@MISSING"

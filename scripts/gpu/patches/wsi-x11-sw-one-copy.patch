@@ -13,7 +13,7 @@
     xcb_connection_t *                           conn;
     xcb_window_t                                 window;
     xcb_gc_t                                     gc;
-+   /* Tessera: software presents. sw_shm_* is a memfd shared with the server (MIT-SHM 1.2),
++   /* papylo-linux: software presents. sw_shm_* is a memfd shared with the server (MIT-SHM 1.2),
 +    * sw_back a pixmap frames are put together in where the server can't take that.
 +    */
 +   int                                          sw_shm_state;
@@ -28,7 +28,7 @@
     return x11_swapchain_result(chain, VK_SUCCESS);
  }
  #endif
-+/* Tessera: shares a memfd with the server for the frames of chain (MIT-SHM 1.2, which takes
++/* papylo-linux: shares a memfd with the server for the frames of chain (MIT-SHM 1.2, which takes
 + * a file descriptor: Android has no System V shared memory). Returns whether it's usable.
 + */
 +static bool
@@ -76,7 +76,7 @@
 +   return true;
 +}
 +
-+/* Tessera: puts rows [y, y + height) of a software frame into dst, full width, in as few
++/* papylo-linux: puts rows [y, y + height) of a software frame into dst, full width, in as few
 + * requests as the server's size limit allows.
 + */
 +static void
@@ -101,7 +101,7 @@
 - * Send image to X server unaccelerated (software drivers).
 + * Send image to X server unaccelerated (software drawing)
 + *
-+ * Tessera: a frame used to go to the window in several PutImage requests (one per row of
++ * papylo-linux: a frame used to go to the window in several PutImage requests (one per row of
 + * each damaged rectangle, or two for a frame over the request size limit), and the X server
 + * could show the window between them: a horizontal tear. Its pixels also crossed the socket,
 + * to be copied again by the server. Now the frame goes to memory shared with the server and

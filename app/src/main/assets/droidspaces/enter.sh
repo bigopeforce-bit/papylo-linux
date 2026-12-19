@@ -1,7 +1,7 @@
 # Copyright (C) 2026 Daryan Kamaran Karim
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Runs as root INSIDE a Droidspaces container, started by DroidspacesBackend via:
-#   su -c 'exec droidspaces --name=NAME run -- /bin/sh /mnt/tessera/bin/enter.sh SESSION CHUNK...'
+#   su -c 'exec droidspaces --name=NAME run -- /bin/sh /mnt/papylo/bin/enter.sh SESSION CHUNK...'
 #
 # CHUNK... are the pieces of a Base64-encoded settings payload. Keep them separate because
 # Droidspaces v7 rejects any individual argument longer than 8192 bytes.
@@ -11,7 +11,7 @@
 # They come from root's command line, not a file in the session's folder: apps run as the uid
 # that owns those folders, so one could rewrite the next session's file before this script, as
 # root, read it.
-# /mnt/tessera/sessions and /mnt/tessera/bin are Tessera's folders, bound into the container at
+# /mnt/papylo/sessions and /mnt/papylo/bin are papylo-linux's folders, bound into the container at
 # its boot. Everything mounted here lives in a mount namespace this script makes for itself and
 # vanishes with it; the container's own mounts are never touched.
 set -e
@@ -19,33 +19,33 @@ set -e
 SID=${1:?session id missing}
 shift
 # The re-exec marker is an argv token, not an inherited environment variable: a container-wide
-# TESSERA_NS=1 must never make this privileged script skip its private mount namespace.
+# PAPYLO_NS=1 must never make this privileged script skip its private mount namespace.
 IN_NAMESPACE=
-if [ "${1-}" = "--tessera-internal-namespace" ]; then
+if [ "${1-}" = "--papylo-internal-namespace" ]; then
   IN_NAMESPACE=1
   shift
 fi
 # Launches the launcher talks to over pipes (the Files tab's shell): droidspaces run doesn't pass
 # piped input in, so it comes through a FIFO root made in /run (DroidspacesBackend). Only a real
 # FIFO, not a link, owned by root; it's gone once open, and stdin stays across the re-exec below.
-if [ "${1-}" = "--tessera-stdin-fifo" ]; then
+if [ "${1-}" = "--papylo-stdin-fifo" ]; then
   shift
   case "$SID" in */*|.*) echo "Invalid session id" >&2; exit 2 ;; esac
-  fifo=/run/.tessera-stdin-$SID
+  fifo=/run/.papylo-linux-stdin-$SID
   if [ -L "$fifo" ] || [ ! -p "$fifo" ] || [ "$(stat -c %u "$fifo")" != 0 ]; then
-    echo "Tessera's input pipe isn't in this container" >&2; exit 1
+    echo "papylo-linux's input pipe isn't in this container" >&2; exit 1
   fi
   exec 0<"$fifo"
   rm -f "$fifo"
 fi
-[ "$#" -gt 0 ] || { echo "Tessera launch settings are missing" >&2; exit 2; }
+[ "$#" -gt 0 ] || { echo "papylo-linux launch settings are missing" >&2; exit 2; }
 # Reconstruct the payload in the guest. Do not pass it as one CLI argument: the daemon's
 # per-argument cap is 8192 bytes, while GUI helper source makes the full payload much larger.
 SETTINGS_B64=
 for chunk do SETTINGS_B64=$SETTINGS_B64$chunk; done
-SHARE=/mnt/tessera
-[ -d "$SHARE/sessions/$SID" ] || { echo "Tessera's folders aren't in this container; prepare it in Tessera's Setup" >&2; exit 1; }
-SETTINGS=$(printf '%s' "$SETTINGS_B64" | base64 -d) || { echo "Invalid Tessera launch settings" >&2; exit 2; }
+SHARE=/mnt/papylo
+[ -d "$SHARE/sessions/$SID" ] || { echo "papylo-linux's folders aren't in this container; prepare it in papylo-linux's Setup" >&2; exit 1; }
+SETTINGS=$(printf '%s' "$SETTINGS_B64" | base64 -d) || { echo "Invalid papylo-linux launch settings" >&2; exit 2; }
 eval "$SETTINGS"
 
 # A mount namespace of its own, and a network namespace with nothing in it when the app has no
@@ -54,7 +54,7 @@ if [ "$IN_NAMESPACE" != 1 ]; then
   NS=-m
   if [ "$NO_NET" = 1 ]; then NS="$NS -n"; fi
   command -v unshare >/dev/null 2>&1 || { echo "unshare (util-linux) isn't in this container" >&2; exit 127; }
-  exec unshare $NS /bin/sh "$0" "$SID" --tessera-internal-namespace "$@"
+  exec unshare $NS /bin/sh "$0" "$SID" --papylo-internal-namespace "$@"
 fi
 
 # The container's mounts may be shared with the rest of it: keep ours to this namespace.
@@ -68,13 +68,13 @@ share() {
   if [ "$3" = ro ] && ! mount -o remount,bind,ro=recursive "$2" 2>/dev/null; then
     if ! mount -o remount,bind,ro "$2"; then
       if ! umount -R "$2" 2>/dev/null && ! umount "$2" 2>/dev/null; then
-        echo "tessera: fatal: couldn't revoke a writable bind at $2; aborting launch" >&2
+        echo "papylo-linux: fatal: couldn't revoke a writable bind at $2; aborting launch" >&2
         exit 1
       fi
-      echo "tessera: couldn't enforce read-only access for $2; grant not mounted" >&2
+      echo "papylo-linux: couldn't enforce read-only access for $2; grant not mounted" >&2
       return 1
     fi
-    echo "tessera: recursive read-only unavailable for $2; nested mounts may remain writable" >&2
+    echo "papylo-linux: recursive read-only unavailable for $2; nested mounts may remain writable" >&2
   fi
 }
 
@@ -84,12 +84,12 @@ mkdir -p /dev/shm
 # Keep POSIX shared-memory files on a private tmpfs instead of the container-wide /dev/shm.
 mount -t tmpfs -o mode=1777,nosuid,nodev tmpfs /dev/shm
 
-# Hiding /mnt/tessera below removes the shared script directory too. Keep a private copy of the
+# Hiding /mnt/papylo below removes the shared script directory too. Keep a private copy of the
 # Flatpak launcher in this app's /tmp before hiding it; the helper's mounts stay in our namespace.
 FLATPAK_SCRIPT=
 if [ "${FLATPAK_MODE:-}" = 1 ]; then
-  [ -r "$SHARE/bin/flatpak.sh" ] || { echo "Tessera's Flatpak launcher isn't installed; reopen Setup" >&2; exit 1; }
-  FLATPAK_SCRIPT=/tmp/.tessera-flatpak.sh
+  [ -r "$SHARE/bin/flatpak.sh" ] || { echo "papylo-linux's Flatpak launcher isn't installed; reopen Setup" >&2; exit 1; }
+  FLATPAK_SCRIPT=/tmp/.papylo-linux-flatpak.sh
   cat "$SHARE/bin/flatpak.sh" > "$FLATPAK_SCRIPT"
   chmod 700 "$FLATPAK_SCRIPT"
 fi
@@ -103,8 +103,8 @@ if ! grep '^Features' /proc/cpuinfo | grep -qw sve; then
   fi
   # Shaders compiled before that are in Mesa's disk cache, which doesn't key them by core.
   for c in /root/.cache /home/user/.cache; do
-    if [ -d "$c" ] && [ ! -e "$c/.tessera-no-sve" ]; then
-      rm -rf "$c/mesa_shader_cache" "$c/mesa_shader_cache_db"; touch "$c/.tessera-no-sve"
+    if [ -d "$c" ] && [ ! -e "$c/.papylo-linux-no-sve" ]; then
+      rm -rf "$c/mesa_shader_cache" "$c/mesa_shader_cache_db"; touch "$c/.papylo-linux-no-sve"
     fi
   done
 fi
@@ -123,7 +123,7 @@ fi
 printf '%s\n' "$BINDS" | while IFS=: read -r src dst mode; do
   [ -n "$src" ] && [ -e "$src" ] || continue
   if [ -d "$src" ]; then mkdir -p "$dst"; else mkdir -p "$(dirname "$dst")"; touch "$dst"; fi
-  share "$src" "$dst" "$mode" || echo "tessera: couldn't share $src at $dst" >&2
+  share "$src" "$dst" "$mode" || echo "papylo-linux: couldn't share $src at $dst" >&2
 done
 
 # The session's X server socket and the files the launcher and the app exchange.
@@ -132,7 +132,7 @@ if [ -n "$X11" ]; then
   mount --bind "$SHARE/sessions/$SID/tmp/.X11-unix" /tmp/.X11-unix
 fi
 
-# Tessera's folders hold every session's X server socket: left in view, any app could reach the
+# papylo-linux's folders hold every session's X server socket: left in view, any app could reach the
 # others' windows and keystrokes. What this one needs is bound above, so hide the rest.
 mount -t tmpfs -o mode=755,nosuid,nodev tmpfs "$SHARE"
 
@@ -172,7 +172,7 @@ SETPRIV=$(command -v setpriv || true)
 if grep -q '^user:' /etc/passwd; then
   sed -i "s#^user:[^:]*:[0-9]*:[0-9]*:#user:x:$U:$U:#" /etc/passwd
 else
-  echo "user:x:$U:$U:Tessera user:/home/user:/bin/bash" >> /etc/passwd
+  echo "user:x:$U:$U:papylo-linux user:/home/user:/bin/bash" >> /etc/passwd
 fi
 if grep -q '^user:' /etc/group; then
   sed -i "s#^user:[^:]*:[0-9]*:#user:x:$U:#" /etc/group

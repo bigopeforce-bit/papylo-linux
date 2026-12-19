@@ -8,8 +8,8 @@ plugins {
 
 /**
  * The release key: from keystore.properties at the top of the project (storeFile, storePassword,
- * keyAlias, keyPassword; never committed), or from TESSERA_KEYSTORE, TESSERA_KEYSTORE_PASSWORD, TESSERA_KEY_ALIAS
- * and TESSERA_KEY_PASSWORD in the environment (CI). Null when neither is there.
+ * keyAlias, keyPassword; never committed), or from PAPYLO_KEYSTORE, PAPYLO_KEYSTORE_PASSWORD, PAPYLO_KEY_ALIAS
+ * and PAPYLO_KEY_PASSWORD in the environment (CI). Null when neither is there.
  */
 val releaseKey: Map<String, String>? = run {
     val file = rootProject.file("keystore.properties")
@@ -17,12 +17,12 @@ val releaseKey: Map<String, String>? = run {
         val p = Properties().apply { file.inputStream().use(::load) }
         listOf("storeFile", "storePassword", "keyAlias", "keyPassword").associateWith { p.getProperty(it).orEmpty() }
     } else {
-        System.getenv("TESSERA_KEYSTORE")?.takeIf { it.isNotBlank() }?.let { store ->
+        System.getenv("PAPYLO_KEYSTORE")?.takeIf { it.isNotBlank() }?.let { store ->
             mapOf(
                 "storeFile" to store,
-                "storePassword" to System.getenv("TESSERA_KEYSTORE_PASSWORD").orEmpty(),
-                "keyAlias" to System.getenv("TESSERA_KEY_ALIAS").orEmpty(),
-                "keyPassword" to System.getenv("TESSERA_KEY_PASSWORD").orEmpty(),
+                "storePassword" to System.getenv("PAPYLO_KEYSTORE_PASSWORD").orEmpty(),
+                "keyAlias" to System.getenv("PAPYLO_KEY_ALIAS").orEmpty(),
+                "keyPassword" to System.getenv("PAPYLO_KEY_PASSWORD").orEmpty(),
             )
         }
     }
@@ -34,7 +34,7 @@ android {
     ndkVersion = "29.0.14206865"
 
     defaultConfig {
-        // Distinct package so it can install alongside an existing Tessera build.
+        // Distinct package so it can install alongside an existing papylo-linux build.
         applicationId = "com.daryan.tessera.buddy"
         minSdk = 24
         // Deliberately 28: from 29 on, SELinux forbids exec() of files in the app's data dir,
@@ -43,9 +43,9 @@ android {
         versionCode = 20
         versionName = "0.9.0"
 
-        // Override with -Ptessera.abis=arm64-v8a for a faster single-ABI build (e.g. on device).
+        // Override with -Ppapylo.abis=arm64-v8a for a faster single-ABI build (e.g. on device).
         ndk {
-            abiFilters += (project.findProperty("tessera.abis") as String?)
+            abiFilters += (project.findProperty("papylo.abis") as String?)
                 ?.split(",")
                 ?.map { it.trim() }
                 ?.filter { it.isNotEmpty() }
@@ -70,9 +70,9 @@ android {
             isMinifyEnabled = false
             // Without a release key, the debug key: it still installs over a debug build (same
             // signature, data kept), and isn't debuggable, which makes Compose much smoother.
-            // F-Droid signs what it builds itself: -Ptessera.unsigned leaves the APK unsigned.
+            // F-Droid signs what it builds itself: -Ppapylo.unsigned leaves the APK unsigned.
             signingConfig = when {
-                project.hasProperty("tessera.unsigned") -> null
+                project.hasProperty("papylo.unsigned") -> null
                 else -> signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             }
         }

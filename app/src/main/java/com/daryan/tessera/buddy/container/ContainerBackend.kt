@@ -129,11 +129,11 @@ data class ContainerPaths(
 const val SESSION_ENV = "LAUNCHER_SESSION"
 
 /**
- * Environment variable every process Tessera starts carries, guest or not: the task manager
+ * Environment variable every process PapyloLinux starts carries, guest or not: the task manager
  * finds root helpers by it, even once nothing of the app is left above them (su hands the
  * caller's environment to the root shell, whose parent is su's daemon, not the app).
  */
-const val HELPER_ENV = "TESSERA_HELPER"
+const val HELPER_ENV = "PAPYLO_HELPER"
 
 /**
  * What lets a toolkit follow the theme ([ThemeFiles]), by a package that shows it's in use:
@@ -228,11 +228,11 @@ watcher=${'$'}1; out=${'$'}2; windows=${'$'}3; windows_out=${'$'}4; theme=${'$'}
 # The phone's time zone and language (GuestLocale). Without tzdata (Debian's slim image) glibc
 # reads a zone name as UTC, so the same rules as a POSIX string. The language only when the
 # guest has its locale: glibc would otherwise fall back to C and gettext ignore LANGUAGE.
-case "${'$'}TZ" in */*) [ -e "/usr/share/zoneinfo/${'$'}TZ" ] || [ -z "${'$'}TESSERA_TZ_POSIX" ] || export TZ="${'$'}TESSERA_TZ_POSIX" ;; esac
-if [ -n "${'$'}TESSERA_LANG" ] && locale -a 2>/dev/null | grep -qix "${'$'}(echo "${'$'}TESSERA_LANG" | sed 's/UTF-8/utf8/')"; then
-  export LANG="${'$'}TESSERA_LANG" LANGUAGE="${'$'}TESSERA_LANGUAGE"
+case "${'$'}TZ" in */*) [ -e "/usr/share/zoneinfo/${'$'}TZ" ] || [ -z "${'$'}PAPYLO_TZ_POSIX" ] || export TZ="${'$'}PAPYLO_TZ_POSIX" ;; esac
+if [ -n "${'$'}PAPYLO_LANG" ] && locale -a 2>/dev/null | grep -qix "${'$'}(echo "${'$'}PAPYLO_LANG" | sed 's/UTF-8/utf8/')"; then
+  export LANG="${'$'}PAPYLO_LANG" LANGUAGE="${'$'}PAPYLO_LANGUAGE"
 fi
-if { [ -n "${'$'}TESSERA_FLATPAK" ] || [ "${'$'}wm_mode" = desktop ]; } && [ -z "${'$'}DBUS_SESSION_BUS_ADDRESS" ] && command -v dbus-daemon >/dev/null 2>&1; then
+if { [ -n "${'$'}PAPYLO_FLATPAK" ] || [ "${'$'}wm_mode" = desktop ]; } && [ -z "${'$'}DBUS_SESSION_BUS_ADDRESS" ] && command -v dbus-daemon >/dev/null 2>&1; then
   # A Flathub app runs in a root of its own, which shares only the X11 directory with this
   # one: the bus lives there. So does a desktop's, which Flathub apps open in it share.
   bus=${'$'}(dbus-daemon --session --address=unix:path=/tmp/.X11-unix/bus --fork --print-pid)
@@ -240,14 +240,14 @@ if { [ -n "${'$'}TESSERA_FLATPAK" ] || [ "${'$'}wm_mode" = desktop ]; } && [ -z 
 elif [ -z "${'$'}DBUS_SESSION_BUS_ADDRESS" ] && command -v dbus-launch >/dev/null 2>&1; then
   eval "${'$'}(dbus-launch --sh-syntax)"; bus=${'$'}DBUS_SESSION_BUS_PID
 fi
-if [ -n "${'$'}TESSERA_THEME" ] && [ -n "${'$'}DBUS_SESSION_BUS_ADDRESS" ] && [ -d /usr/lib/python3/dist-packages/gi ]; then
-  python3 -c "${'$'}theme" "${'$'}TESSERA_THEME" & td=${'$'}!
+if [ -n "${'$'}PAPYLO_THEME" ] && [ -n "${'$'}DBUS_SESSION_BUS_ADDRESS" ] && [ -d /usr/lib/python3/dist-packages/gi ]; then
+  python3 -c "${'$'}theme" "${'$'}PAPYLO_THEME" & td=${'$'}!
   # The app reads its theme as it starts, and libadwaita only listens to a portal it found
   # then. A cold start of Python with GLib can take seconds.
   i=0
-  while [ ${'$'}i -lt 50 ] && [ ! -e "${'$'}TESSERA_THEME/ready" ]; do sleep 0.1; i=${'$'}((i + 1)); done
+  while [ ${'$'}i -lt 50 ] && [ ! -e "${'$'}PAPYLO_THEME/ready" ]; do sleep 0.1; i=${'$'}((i + 1)); done
 fi
-if [ -n "${'$'}TESSERA_THEME" ]; then
+if [ -n "${'$'}PAPYLO_THEME" ]; then
   # Qt: GTK's (themed) colors through its GTK platform theme where installed, else at least
   # light or dark from the settings portal. LibreOffice: its GTK 3 look rather than the bare X one.
   if [ -z "${'$'}QT_QPA_PLATFORMTHEME" ]; then
@@ -263,7 +263,7 @@ fi
 # scrolling at the phone's resolution. With the GPU driver its profiles get a block in user.js
 # turning GPU drawing on; without it, off, as forcing it onto Mesa's software rasterizer would be
 # slower than Firefox's own. At full resolution the block also sets Firefox's own scale
-# (TESSERA_FIREFOX_SCALE), which replaces GDK_SCALE: Firefox reads no environment variable for it.
+# (PAPYLO_FIREFOX_SCALE), which replaces GDK_SCALE: Firefox reads no environment variable for it.
 # Firefox keeps what user.js set in prefs.js, so the block always says the value: Firefox's
 # default when the feature is off.
 for p in "${'$'}HOME"/.mozilla/firefox/*/ "${'$'}HOME"/.mozilla/firefox-esr/*/ "${'$'}HOME"/.config/mozilla/firefox/*/ "${'$'}HOME"/.var/app/org.mozilla.firefox/.mozilla/firefox/*/; do
@@ -272,12 +272,12 @@ for p in "${'$'}HOME"/.mozilla/firefox/*/ "${'$'}HOME"/.mozilla/firefox-esr/*/ "
   gpu=false
   [ "${'$'}GALLIUM_DRIVER" = zink ] && gpu=true
   {
-    [ -f "${'$'}u" ] && sed '/^\/\/ tessera-gpu {/,/^\/\/ } tessera-gpu/d' "${'$'}u"
-    echo '// tessera-gpu { (written by Tessera at every start)'
+    [ -f "${'$'}u" ] && sed '/^\/\/ papylo-gpu {/,/^\/\/ } papylo-gpu/d' "${'$'}u"
+    echo '// papylo-gpu { (written by PapyloLinux at every start)'
     echo "user_pref(\"gfx.webrender.all\", ${'$'}gpu);"
     echo "user_pref(\"layers.acceleration.force-enabled\", ${'$'}gpu);"
-    echo "user_pref(\"layout.css.devPixelsPerPx\", \"${'$'}{TESSERA_FIREFOX_SCALE:--1.0}\");"
-    echo '// } tessera-gpu'
+    echo "user_pref(\"layout.css.devPixelsPerPx\", \"${'$'}{PAPYLO_FIREFOX_SCALE:--1.0}\");"
+    echo '// } papylo-gpu'
   } > "${'$'}u.tessera" && mv "${'$'}u.tessera" "${'$'}u"
 done
 if [ -n "${'$'}DBUS_SESSION_BUS_ADDRESS" ] && [ -d /usr/lib/python3/dist-packages/gi ]; then
@@ -352,7 +352,7 @@ elif command -v matchbox-window-manager >/dev/null 2>&1; then
   # With a cursor of its own on the screen: "-use_cursor no" blanks it, and apps that don't
   # set one (most outside GTK and Qt) then showed no pointer, even in the touchpad modes.
   matchbox-window-manager -use_titlebar no -use_cursor yes & wm_pid=${'$'}!
-  if [ -n "${'$'}TESSERA_COMPOSITE" ]; then
+  if [ -n "${'$'}PAPYLO_COMPOSITE" ]; then
     # No shadows or fading (picom's defaults without a config): only what transparency needs.
     if command -v picom >/dev/null 2>&1; then
       picom --config /dev/null --backend xrender >/dev/null 2>&1 & cm=${'$'}!

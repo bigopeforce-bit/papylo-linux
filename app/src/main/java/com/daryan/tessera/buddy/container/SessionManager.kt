@@ -410,7 +410,7 @@ class SessionManager(
     }
 
     private fun writeDesktopTheme(app: PermissionManifest, session: Session, look: Appearance, imported: LinuxTheme?) {
-        // The user's own xfwm4 theme (#57): Tessera's, at the middle size, is only a stand-in,
+        // The user's own xfwm4 theme (#57): PapyloLinux's, at the middle size, is only a stand-in,
         // used until they pick one of their own, which then stays.
         val own = desktopTitlePx(app) == null
         val title = desktopTitlePx(app) ?: desktopTitlePx(app, com.daryan.tessera.buddy.TitleBars.MEDIUM)!!
@@ -533,7 +533,7 @@ class SessionManager(
             onFocus = { _focusChanges.tryEmit(session.id to it) },
             onDesktop = if (ownTasks) null else ({ _desktopEvents.tryEmit(session.id to it) }),
             onDesktopItems = if (ownTasks) null else ({ items -> update(session.id) { it.copy(desktopItems = items) } }),
-            // Tessera targets API 28, so Android 13 and later ask for notifications by themselves.
+            // PapyloLinux targets API 28, so Android 13 and later ask for notifications by themselves.
             onNotify = { n -> byId(session.id)?.let { notifier.handle(it, n) } },
             onMedia = { m -> byId(session.id)?.let { mediaControls.handle(it, m) } },
             onOpen = { request ->

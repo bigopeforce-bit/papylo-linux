@@ -10,11 +10,11 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * What Tessera knows about itself, written where something inside the container can read it.
+ * What PapyloLinux knows about itself, written where something inside the container can read it.
  *
  * A container cannot see Android's log, `/system`, or the app's own data directory, so an app that
  * dies at startup leaves its only trace in logcat, out of reach of the user and of anything they
- * ask for help. This directory is bound into the Claude Code shortcut at `~/.tessera`, and the
+ * ask for help. This directory is bound into the Claude Code shortcut at `~/.PapyloLinux`, and the
  * same material goes into [report] for pasting into any assistant outside the app.
  *
  * It holds the user's file paths and the names of their apps, so it is written only while
@@ -97,7 +97,7 @@ class Diagnostics(
     fun catchCrashes() {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
-            recordFailure("Tessera crashed (thread ${thread.name})", error.toString(), error.stackTraceToString())
+            recordFailure("PapyloLinux crashed (thread ${thread.name})", error.toString(), error.stackTraceToString())
             previous?.uncaughtException(thread, error)
         }
     }
@@ -112,16 +112,16 @@ class Diagnostics(
 
     /**
      * Everything an assistant outside the app would need, as one block of Markdown to paste: what
-     * Tessera is, how this phone is set up, and what failed and ended recently. Never longer
+     * PapyloLinux is, how this phone is set up, and what failed and ended recently. Never longer
      * than [MAX_REPORT], so it fits a GitHub issue; the oldest logs give way first.
      */
     fun report(state: String): String {
         val head = buildString {
-            appendLine("# Tessera diagnostics")
+            appendLine("# PapyloLinux diagnostics")
             appendLine()
             appendLine(
-                "I am using Tessera, an Android app that runs Debian desktop apps on a phone, and " +
-                    "something is not working. Below is how Tessera works, how my phone is set up, " +
+                "I am using PapyloLinux, an Android app that runs Debian desktop apps on a phone, and " +
+                    "something is not working. Below is how PapyloLinux works, how my phone is set up, " +
                     "and what failed or ended most recently. Please work out what failed and tell " +
                     "me what to change. Say so plainly if the logs do not show the cause.",
             )
@@ -174,7 +174,7 @@ class Diagnostics(
     private fun newest(dir: File, n: Int) = dir.listFiles()?.sortedBy { it.name }?.takeLast(n).orEmpty()
 
     private companion object {
-        const val CONTEXT_NAME = "TESSERA.md"
+        const val CONTEXT_NAME = "PAPYLO_LINUX.md"
         const val KEEP_SESSIONS = 20
         const val REPORT_SESSIONS = 3
         const val REPORT_FAILURES = 5

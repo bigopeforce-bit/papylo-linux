@@ -35,7 +35,7 @@ data class Shortcut(
     val description: String = "",
 ) {
     /**
-     * [tesseraDir]: where Tessera keeps its notes and the logs of sessions that just ended. Only
+     * [tesseraDir]: where PapyloLinux keeps its notes and the logs of sessions that just ended. Only
      * the Claude Code shortcut is shown them, read-only, so it can diagnose what the user sees.
      */
     fun toManifest(tesseraDir: File? = null) = PermissionManifest(
@@ -53,14 +53,14 @@ data class Shortcut(
             audio = window,
             root = root,
             filesystem = listOfNotNull(
-                tesseraDir?.takeIf { id == CLAUDE_CODE.id }?.let { FsGrant(it.path, TESSERA_DIR, readOnly = true) },
+                tesseraDir?.takeIf { id == CLAUDE_CODE.id }?.let { FsGrant(it.path, PAPYLO_DIR, readOnly = true) },
             ),
         ),
     )
 
     companion object {
         /** Where [com.daryan.tessera.buddy.container.Diagnostics] appears inside the container. */
-        const val TESSERA_DIR = "/home/user/.tessera"
+        const val PAPYLO_DIR = "/home/user/.PapyloLinux"
 
         fun isShortcut(app: PermissionManifest) = app.id.startsWith(ID_PREFIX)
 
@@ -76,7 +76,7 @@ data class Shortcut(
          * Claude Code in a terminal. The first run installs it with Anthropic's installer
          * (into ~/.local/bin, no root needed), later runs start it straight away.
          *
-         * Before it starts, Tessera's notes about itself are added to ~/CLAUDE.md, which Claude
+         * Before it starts, PapyloLinux's notes about itself are added to ~/CLAUDE.md, which Claude
          * Code reads from the directory it runs in: how the container is built, what it cannot
          * see from inside, the problems that recur, and that a bug report is the user's to post.
          * Appended once, by a marker, so an edited CLAUDE.md is never overwritten.
@@ -86,8 +86,8 @@ data class Shortcut(
             name = "Claude Code",
             command = """
                 export PATH="${'$'}HOME/.local/bin:${'$'}PATH"
-                if [ -f ~/.tessera/TESSERA.md ] && ! grep -q TESSERA-CONTEXT ~/CLAUDE.md 2>/dev/null; then
-                  cat ~/.tessera/TESSERA.md >> ~/CLAUDE.md
+                if [ -f ~/.PapyloLinux/PAPYLO_LINUX.md ] && ! grep -q PAPYLO-CONTEXT ~/CLAUDE.md 2>/dev/null; then
+                  cat ~/.PapyloLinux/PAPYLO_LINUX.md >> ~/CLAUDE.md
                 fi
                 if ! command -v claude >/dev/null 2>&1; then
                   echo "Installing Claude Code (first run only)..."
@@ -97,7 +97,7 @@ data class Shortcut(
             """.trimIndent(),
             icon = "spark",
             packages = listOf("curl", "ca-certificates", "git"),
-            description = "Anthropic's coding agent, in a terminal. Knows how Tessera works, and reads what just failed.",
+            description = "Anthropic's coding agent, in a terminal. Knows how PapyloLinux works, and reads what just failed.",
         )
     }
 }
@@ -127,13 +127,13 @@ class ShortcutStore(private val file: File) {
         else runCatching { json.decodeFromString(SERIALIZER, file.readText()) }.getOrDefault(emptyList()).map(::refreshed)
 
     /**
-     * Tessera's own Claude Code shortcut gains abilities between versions (latest: the notes that
-     * tell it how Tessera works). A stored copy that still runs the installer but lacks them is
+     * PapyloLinux's own Claude Code shortcut gains abilities between versions (latest: the notes that
+     * tell it how PapyloLinux works). A stored copy that still runs the installer but lacks them is
      * replaced by the current one, keeping the user's icon and window choices. A command rewritten
      * past recognition is left alone — as is anything the user wrote themselves.
      */
     private fun refreshed(s: Shortcut): Shortcut =
-        if (s.id == Shortcut.CLAUDE_CODE.id && "claude.ai/install.sh" in s.command && "TESSERA-CONTEXT" !in s.command) {
+        if (s.id == Shortcut.CLAUDE_CODE.id && "claude.ai/install.sh" in s.command && "PAPYLO-CONTEXT" !in s.command) {
             Shortcut.CLAUDE_CODE.copy(window = s.window, root = s.root, icon = s.icon)
         } else {
             s

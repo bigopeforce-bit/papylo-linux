@@ -32,7 +32,7 @@ import com.daryan.tessera.buddy.ui.theme.LauncherTheme
 
 /**
  * Sets up one App or Quick command widget on the phone's home screen, when it's added from the
- * phone's own widget list, or changed later. Widgets added from inside Tessera come set up.
+ * phone's own widget list, or changed later. Widgets added from inside PapyloLinux come set up.
  */
 class WidgetSetupActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

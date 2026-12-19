@@ -7,14 +7,14 @@ Categories:
   - System
 License: GPL-3.0-or-later
 AuthorName: Daryan Kamaran Karim
-SourceCode: https://github.com/daryan044/tessera-linux
-IssueTracker: https://github.com/daryan044/tessera-linux/issues
-Changelog: https://github.com/daryan044/tessera-linux/releases
+SourceCode: https://github.com/daryan044/papylo-linux
+IssueTracker: https://github.com/daryan044/papylo-linux/issues
+Changelog: https://github.com/daryan044/papylo-linux/releases
 
-AutoName: Tessera
+AutoName: papylo-linux
 
 RepoType: git
-Repo: https://github.com/daryan044/tessera-linux.git
+Repo: https://github.com/daryan044/papylo-linux.git
 
 Builds:
   - versionName: 0.2.0
@@ -39,12 +39,12 @@ Builds:
       - cd ..
       - scripts/proot/build.sh
       - scripts/x11/build-native.sh
-      - TESSERA_ON_HOST=1 scripts/gpu/build-mesa.sh
-      - TESSERA_ON_HOST=1 scripts/usb/build-usb.sh
+      - PAPYLO_ON_HOST=1 scripts/gpu/build-mesa.sh
+      - PAPYLO_ON_HOST=1 scripts/usb/build-usb.sh
       - scripts/theme/build-theme.sh
     ndk: 29.0.14206865
     gradleprops:
-      - tessera.unsigned
+      - papylo.unsigned
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$

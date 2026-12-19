@@ -18,7 +18,7 @@ ACTION="$1"
 
 [ -d "$G" ] || { echo "no USB gadget at $G"; exit 1; }
 
-# Tessera's own functions, named so nothing else is mistaken for them.
+# papylo-linux's own functions, named so nothing else is mistaken for them.
 MOUSE_FN="$G/functions/hid.0"
 KBD_FN="$G/functions/hid.1"
 

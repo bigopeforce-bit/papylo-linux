@@ -143,7 +143,7 @@ fun OpenWithSheet(
                             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         try {
                             if (component != null) context.startActivity(intent.setComponent(component))
-                            else context.startActivity(chooserWithoutTessera(context, intent, "Open ${entry.name} with"))
+                            else context.startActivity(chooserWithoutPapyloLinux(context, intent, "Open ${entry.name} with"))
                             onDismiss()
                         } catch (_: ActivityNotFoundException) {
                             onMessage("That app can't open it")
@@ -207,7 +207,7 @@ fun OpenWithSheet(
                     title = bundle.id,
                     detail = "A Flatpak app (${bundle.arch}, ${bundle.branch})",
                     button = "Install app",
-                    note = if (here) "flatpak installs it, with its runtime from Flathub, in the background; follow it under Installs. It then opens from Tessera's apps."
+                    note = if (here) "flatpak installs it, with its runtime from Flathub, in the background; follow it under Installs. It then opens from PapyloLinux's apps."
                     else "This file is for ${bundle.arch} processors; this phone needs the ${flatpakArch()} one.",
                     onInstall = if (here) ({ onInstallFlatpak(bundle) }) else null,
                 )
@@ -229,7 +229,7 @@ fun OpenWithSheet(
                     detail = "An AppImage",
                     button = "Add to my apps",
                     note = when {
-                        runs -> "Tessera unpacks it into Linux once, in the background (follow it under Installs), and adds it to your apps with its own icon. The file isn't needed afterwards."
+                        runs -> "PapyloLinux unpacks it into Linux once, in the background (follow it under Installs), and adds it to your apps with its own icon. The file isn't needed afterwards."
                         image.abi == null -> "This file isn't a program, so it can't be an AppImage that runs."
                         else -> "This AppImage is for ${com.daryan.tessera.buddy.container.AppImages.machineName(image.abi)} processors. " +
                             "Look for its ${com.daryan.tessera.buddy.container.AppImages.machineName(abi)} download."
@@ -440,7 +440,7 @@ private fun AppTiles(tiles: List<Tile>) {
 }
 
 /** Android's chooser, for sending a file out of Linux: "Open in Linux" would only bring it back. */
-internal fun chooserWithoutTessera(context: Context, intent: Intent, title: String): Intent =
+internal fun chooserWithoutPapyloLinux(context: Context, intent: Intent, title: String): Intent =
     Intent.createChooser(intent, title).putExtra(
         Intent.EXTRA_EXCLUDE_COMPONENTS,
         arrayOf(ComponentName(context.packageName, com.daryan.tessera.buddy.MainActivity.OPEN_IN_LINUX)),
@@ -448,7 +448,7 @@ internal fun chooserWithoutTessera(context: Context, intent: Intent, title: Stri
 
 private class AndroidOpener(val label: String, val icon: ImageBitmap, val component: ComponentName)
 
-/** Android's apps for [mime], without Tessera itself. */
+/** Android's apps for [mime], without PapyloLinux itself. */
 private suspend fun androidOpeners(context: Context, mime: String?): List<AndroidOpener> = withContext(Dispatchers.IO) {
     val pm = context.packageManager
     val probe = Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse("content://${context.packageName}.files/transfer/x"), mime ?: "*/*")

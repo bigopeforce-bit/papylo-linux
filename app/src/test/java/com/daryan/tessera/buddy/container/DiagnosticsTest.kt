@@ -62,13 +62,13 @@ class DiagnosticsTest {
         diagnostics.recordSession(code, session, "PRoot", 1, "first failure")
         // Stands in for the notes install() copies out of the APK.
         dir().mkdirs()
-        diagnostics.contextFile.writeText("<!-- TESSERA-CONTEXT -->\nhow Tessera works")
+        diagnostics.contextFile.writeText("<!-- PAPYLO-CONTEXT -->\nhow PapyloLinux works")
 
         val report = diagnostics.report("## This phone\n\n- Engine: PRoot")
-        assertTrue(report, "Tessera diagnostics" in report)
+        assertTrue(report, "PapyloLinux diagnostics" in report)
         assertTrue(report, "Engine: PRoot" in report)
         assertTrue(report, "first failure" in report)
-        assertTrue(report, "how Tessera works" in report)
+        assertTrue(report, "how PapyloLinux works" in report)
     }
 
     @Test fun `a failed install is in the report, with its error and output`() {
@@ -95,7 +95,7 @@ class DiagnosticsTest {
     @Test fun `a crash is recorded with its stack trace`() {
         val diagnostics = Diagnostics(dir())
         val error = IllegalStateException("boom")
-        diagnostics.recordFailure("Tessera crashed (thread main)", error.toString(), error.stackTraceToString())
+        diagnostics.recordFailure("PapyloLinux crashed (thread main)", error.toString(), error.stackTraceToString())
         val report = diagnostics.report("")
         assertTrue(report, "IllegalStateException: boom" in report)
         assertTrue(report, "DiagnosticsTest" in report)

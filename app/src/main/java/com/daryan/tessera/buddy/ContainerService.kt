@@ -44,7 +44,7 @@ class ContainerService : Service() {
         startForeground(NOTIFICATION_ID, notification("Starting"))
         // apt and builds keep running with the screen off.
         wakeLock = getSystemService(PowerManager::class.java)
-            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "tessera:container")
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "PapyloLinux:container")
             .apply { acquire() }
 
         val container = (application as LauncherApplication).container

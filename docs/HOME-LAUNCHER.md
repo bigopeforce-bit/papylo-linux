@@ -1,6 +1,6 @@
 # HOME launcher changes
 
-This build adds Android HOME launcher behavior to the existing Tessera launcher (`MainActivity` remains the single launcher activity).
+This build adds Android HOME launcher behavior to the existing papylo-linux launcher (`MainActivity` remains the single launcher activity).
 
 ## What was added
 - Manifest launcher intents/categories for HOME/default launcher (`MAIN` + `HOME` + `DEFAULT`, with `LAUNCHER` retained).

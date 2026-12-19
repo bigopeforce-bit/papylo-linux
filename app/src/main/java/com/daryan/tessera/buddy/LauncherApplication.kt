@@ -147,7 +147,7 @@ class LauncherContainer(private val app: Application) {
     private val prefs = app.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
 
     /**
-     * What Tessera knows about itself, for the user and for whoever helps them: bound into the
+     * What PapyloLinux knows about itself, for the user and for whoever helps them: bound into the
      * Claude Code shortcut, and copied out of Setup for any other assistant.
      */
     val diagnostics = com.daryan.tessera.buddy.container.Diagnostics(java.io.File(app.filesDir, "diagnostics")) {
@@ -180,7 +180,7 @@ class LauncherContainer(private val app: Application) {
     /** The modes already checked for missing base libraries ([BASE_LIBRARIES]) this run. */
     val baseLibrariesChecked: MutableSet<String> = java.util.Collections.synchronizedSet(mutableSetOf())
 
-    /** Looks for newer versions of Tessera among its releases. */
+    /** Looks for newer versions of PapyloLinux among its releases. */
     val updates = UpdateChecker(app, scope)
 
     /** Whether this run already ended what earlier runs left running in chroot mode. */

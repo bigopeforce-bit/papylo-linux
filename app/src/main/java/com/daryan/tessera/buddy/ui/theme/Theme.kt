@@ -62,7 +62,7 @@ fun LauncherTheme(
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
-    // An imported Linux theme, when one is chosen, colors and shapes Tessera too.
+    // An imported Linux theme, when one is chosen, colors and shapes PapyloLinux too.
     val container = (context.applicationContext as? LauncherApplication)?.container
     val appearance = container?.appearance?.global?.collectAsState()?.value
     val themes = container?.linuxThemes?.themes?.collectAsState()?.value
@@ -147,8 +147,8 @@ fun schemeFrom(theme: LinuxTheme): ColorScheme {
 }
 
 /**
- * Tessera's shapes from a Linux theme's button corner radius: its own size for the smallest
- * shapes, growing for larger ones the way Tessera's usual ones do. A square theme (0) gives square
+ * PapyloLinux's shapes from a Linux theme's button corner radius: its own size for the smallest
+ * shapes, growing for larger ones the way PapyloLinux's usual ones do. A square theme (0) gives square
  * corners throughout.
  */
 fun shapesFrom(radius: Int): Shapes {

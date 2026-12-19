@@ -31,9 +31,9 @@ import java.io.File
 data class PhoneWidget(val kind: WidgetKind, val target: WidgetTarget? = null)
 
 /**
- * Tessera's widgets on the phone's home screen. Each one the phone hands us has an id of its own,
+ * PapyloLinux's widgets on the phone's home screen. Each one the phone hands us has an id of its own,
  * and its settings are kept by that id, so two App widgets start two different apps, and none
- * of them depends on Tessera's own home screen or its widgets.
+ * of them depends on PapyloLinux's own home screen or its widgets.
  */
 object PhoneWidgets {
     private const val PREFS = "phone_widgets"
@@ -62,7 +62,7 @@ object PhoneWidgets {
         prefs(context).edit().remove(id.toString()).apply()
     }
 
-    fun providerFor(kind: WidgetKind): Class<out TesseraWidget> = when (kind) {
+    fun providerFor(kind: WidgetKind): Class<out PapyloLinuxWidget> = when (kind) {
         WidgetKind.APP -> AppHomeWidget::class.java
         WidgetKind.RUNNING -> RunningHomeWidget::class.java
         WidgetKind.STATS -> StatsHomeWidget::class.java
@@ -158,7 +158,7 @@ object PhoneWidgets {
         else -> "$count running"
     }
 
-    private fun opensTessera(context: Context, views: RemoteViews) {
+    private fun opensPapyloLinux(context: Context, views: RemoteViews) {
         val open = Intent(context, MainActivity::class.java).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         views.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(context, 0, open, PENDING))
     }
@@ -184,7 +184,7 @@ object PhoneWidgets {
                 views.setOnClickPendingIntent(slot.root, PendingIntent.getActivity(context, session.session.id.hashCode(), show, PENDING))
             }
         }
-        opensTessera(context, views)
+        opensPapyloLinux(context, views)
         return views
     }
 
@@ -225,7 +225,7 @@ object PhoneWidgets {
 }
 
 /** One kind of widget on the phone's home screen; the manifest lists each. */
-abstract class TesseraWidget(private val kind: WidgetKind) : AppWidgetProvider() {
+abstract class PapyloLinuxWidget(private val kind: WidgetKind) : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         ids.forEach { PhoneWidgets.draw(context, manager, it, kind) }
     }
@@ -235,7 +235,7 @@ abstract class TesseraWidget(private val kind: WidgetKind) : AppWidgetProvider()
     }
 }
 
-class AppHomeWidget : TesseraWidget(WidgetKind.APP)
-class RunningHomeWidget : TesseraWidget(WidgetKind.RUNNING)
-class StatsHomeWidget : TesseraWidget(WidgetKind.STATS)
-class CommandHomeWidget : TesseraWidget(WidgetKind.COMMAND)
+class AppHomeWidget : PapyloLinuxWidget(WidgetKind.APP)
+class RunningHomeWidget : PapyloLinuxWidget(WidgetKind.RUNNING)
+class StatsHomeWidget : PapyloLinuxWidget(WidgetKind.STATS)
+class CommandHomeWidget : PapyloLinuxWidget(WidgetKind.COMMAND)

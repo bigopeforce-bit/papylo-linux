@@ -59,7 +59,7 @@ class ProotBackend(
                 p.devices.filter { exists(it) && !it.startsWith(UsbBridge.USB_PATH) }.forEach { bind(it) }
                 bind(paths.sessionUsb(session).invariantSeparatorsPath, UsbBridge.USB_PATH.removeSuffix("/"))
             }
-            // Installs run as root: Tessera's proot, for the bubblewrap stand-in (bwrap.sh) to
+            // Installs run as root: PapyloLinux's proot, for the bubblewrap stand-in (bwrap.sh) to
             // build an app's root in, a PRoot inside this one.
             if (p.root) bind(paths.nativeLibDir.invariantSeparatorsPath, PROOT_GUEST_DIR)
 
@@ -158,8 +158,8 @@ class ProotBackend(
     }
 }
 
-/** Where root sessions see Tessera's proot and its loader; bwrap.sh looks for it there. */
-internal const val PROOT_GUEST_DIR = "/opt/tessera-proot"
+/** Where root sessions see PapyloLinux's proot and its loader; bwrap.sh looks for it there. */
+internal const val PROOT_GUEST_DIR = "/opt/papylo-proot"
 
 /**
  * Firefox's per-process sandboxes install seccomp filters that clash with PRoot's ptrace, and
@@ -192,8 +192,8 @@ internal fun uiScaleEnv(percent: Int): Map<String, String> {
     val whole = maxOf(1, kotlin.math.floor(scale).toInt())
     fun f(v: Double) = String.format(java.util.Locale.ROOT, "%.2f", v)
     return mapOf(
-        "TESSERA_UI_SCALE" to f(scale),
-        "TESSERA_FIREFOX_SCALE" to f(whole.toDouble()),
+        "PAPYLO_UI_SCALE" to f(scale),
+        "PAPYLO_FIREFOX_SCALE" to f(whole.toDouble()),
         "GDK_SCALE" to "$whole",
         "GDK_DPI_SCALE" to f(scale / whole),
         "QT_SCALE_FACTOR" to f(scale),
@@ -272,7 +272,7 @@ internal fun guestEnv(app: PermissionManifest, session: Session): Map<String, St
             put("PULSE_SOURCE", MIC_SOURCE_NAME)
         }
     }
-    if (session.flatpak) put("TESSERA_FLATPAK", "1")
-    if (session.composite) put("TESSERA_COMPOSITE", "1")
+    if (session.flatpak) put("PAPYLO_FLATPAK", "1")
+    if (session.composite) put("PAPYLO_COMPOSITE", "1")
     session.adb?.let { put(PhoneAdb.ENV, it) }
 }

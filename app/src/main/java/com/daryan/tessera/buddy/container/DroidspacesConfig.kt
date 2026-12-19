@@ -10,7 +10,7 @@ data class DroidspacesBind(val src: String, val dest: String, val readOnly: Bool
 
 /**
  * A Droidspaces container's saved settings (its `container.config`, a plain key=value file), as
- * far as Tessera needs them: where the files are, what is already shared into it, and what of
+ * far as PapyloLinux needs them: where the files are, what is already shared into it, and what of
  * the phone it can see. Everything else in the file is left alone, see [withBinds].
  */
 data class DroidspacesConfig(
@@ -86,7 +86,7 @@ data class DroidspacesConfig(
     }
 }
 
-/** What a container can see of the phone, and so what Tessera can share with an app in it. */
+/** What a container can see of the phone, and so what PapyloLinux can share with an app in it. */
 object DroidspacesView {
     private const val STORAGE = "/storage/emulated/0"
 

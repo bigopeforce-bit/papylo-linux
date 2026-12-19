@@ -5,7 +5,7 @@ package com.daryan.tessera.buddy.container
 
 /**
  * AppImages as launcher apps (#9). An AppImage is a program with its files packed behind it,
- * which it mounts with FUSE; there's none here, so Tessera has it unpack itself once, into
+ * which it mounts with FUSE; there's none here, so PapyloLinux has it unpack itself once, into
  * [ROOT], and starts the app from there (assets/appimage/install.sh, in the install queue).
  */
 object AppImages {
@@ -16,8 +16,8 @@ object AppImages {
     const val ID_PREFIX = "appimage-"
 
     /** The desktop file and the icon (base64 of a PNG) install.sh leaves in an app's folder. */
-    const val DESKTOP = ".tessera.desktop"
-    const val ICON = ".tessera-icon"
+    const val DESKTOP = ".papylo.desktop"
+    const val ICON = ".papylo-icon"
 
     fun isAppImage(app: PermissionManifest) = app.id.startsWith(ID_PREFIX)
 

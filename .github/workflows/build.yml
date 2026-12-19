@@ -2,8 +2,8 @@
 # GitHub release. The native parts (PRoot, the X server, the GPU driver, the USB bridge) come from the scripts
 # in scripts/, cached by their inputs since they rarely change and take a while.
 #
-# Signing: with the repository secrets TESSERA_KEYSTORE_BASE64 (the keystore, base64), TESSERA_KEYSTORE_PASSWORD,
-# TESSERA_KEY_ALIAS and TESSERA_KEY_PASSWORD set, releases are signed with that key and published;
+# Signing: with the repository secrets PAPYLO_KEYSTORE_BASE64 (the keystore, base64), PAPYLO_KEYSTORE_PASSWORD,
+# PAPYLO_KEY_ALIAS and PAPYLO_KEY_PASSWORD set, releases are signed with that key and published;
 # otherwise the APK is signed with a throwaway debug key (fine for trying a build, not for updating
 # an installed release) and only kept as a build artifact.
 name: Build
@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
-      KEYSTORE_BASE64: ${{ secrets.TESSERA_KEYSTORE_BASE64 }}
+      KEYSTORE_BASE64: ${{ secrets.PAPYLO_KEYSTORE_BASE64 }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -109,13 +109,13 @@ jobs:
         if: env.KEYSTORE_BASE64 != ''
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
-          echo "TESSERA_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          echo "PAPYLO_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
       - name: Build APK
         env:
-          TESSERA_KEYSTORE_PASSWORD: ${{ secrets.TESSERA_KEYSTORE_PASSWORD }}
-          TESSERA_KEY_ALIAS: ${{ secrets.TESSERA_KEY_ALIAS }}
-          TESSERA_KEY_PASSWORD: ${{ secrets.TESSERA_KEY_PASSWORD }}
+          PAPYLO_KEYSTORE_PASSWORD: ${{ secrets.PAPYLO_KEYSTORE_PASSWORD }}
+          PAPYLO_KEY_ALIAS: ${{ secrets.PAPYLO_KEY_ALIAS }}
+          PAPYLO_KEY_PASSWORD: ${{ secrets.PAPYLO_KEY_PASSWORD }}
         # The tests too, as the README's build line does: assembleRelease alone never compiles
         # them, so a broken test could sit in the tree behind a green build.
         run: ./gradlew --console=plain assembleRelease testDebugUnitTest

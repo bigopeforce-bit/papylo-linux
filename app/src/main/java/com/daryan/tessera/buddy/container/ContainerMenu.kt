@@ -7,7 +7,7 @@ import com.daryan.tessera.buddy.Shortcut
 
 /**
  * What a Droidspaces container actually has, for its own app menu: a container is the user's
- * system, not one Tessera installed, so bundled apps and Store entries made in another engine
+ * system, not one PapyloLinux installed, so bundled apps and Store entries made in another engine
  * are listed only where their files are. PRoot and chroot list every entry, offering Install.
  */
 data class ContainerMenu(
